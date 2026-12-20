@@ -263,7 +263,7 @@ export default function ShopRequirements() {
             className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
               filter === s
                 ? 'bg-[color:var(--brand-teal)] text-white'
-                : 'bg-[color:var(--btn-secondary-bg)] hover:bg-[color:var(--btn-secondary-hover)]'
+                : 'bg-[color:var(--btn-secondary-bg)] text-gray-900 hover:bg-[color:var(--btn-secondary-hover)] dark:bg-[#1A2830] dark:text-gray-100 dark:hover:bg-[#243640]'
             }`}
           >
             {s ? translateText(statusConfig[s].label) : translateText("All")}
@@ -301,7 +301,7 @@ export default function ShopRequirements() {
                     </div>
                     <div className="min-w-0">
                       <p className="font-semibold truncate">{req.user?.name || translateText("Customer")}</p>
-                      <p className="text-xs text-gray-500 flex items-center gap-1">
+                      <p className="text-xs text-gray-500 flex items-center gap-1 dark:text-gray-400">
                         <Phone className="h-3 w-3" /> {req.user?.phone || translateText("N/A")}
                       </p>
                     </div>
@@ -324,7 +324,7 @@ export default function ShopRequirements() {
                       event.preventDefault();
                       toggleExpand(req._id);
                     }}
-                    className="text-xs text-primary-600 flex items-center gap-1"
+                    className="text-xs text-primary-700 flex items-center gap-1 dark:text-primary-200"
                   >
                     <ChevronDown className={`h-3.5 w-3.5 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
                     {isExpanded ? translateText("Hide") : translateText("Details")}
@@ -350,10 +350,10 @@ export default function ShopRequirements() {
                             {item.notes && <p className="text-xs font-semibold text-gray-600 dark:text-gray-300">{item.notes}</p>}
                           </div>
                         </label>
-                      )) : <p className="px-3 py-4 text-sm text-gray-500">{t('no_data_available')}</p>}
+                      )) : <p className="px-3 py-4 text-sm text-gray-500 dark:text-gray-300">{t('no_data_available')}</p>}
                     </div>
 
-                    {getDisplayText(req.userNote) && <p className="text-xs text-gray-500"><strong>{translateText("Customer note:")}</strong> {getDisplayText(req.userNote)}</p>}
+                    {getDisplayText(req.userNote) && <p className="text-xs text-gray-500 dark:text-gray-300"><strong>{translateText("Customer note:")}</strong> {getDisplayText(req.userNote)}</p>}
                     {getDisplayText(req.shopNote) && <p className="text-xs text-green-600"><strong>{translateText("Your reply:")}</strong> {getDisplayText(req.shopNote)}</p>}
 
                     <button

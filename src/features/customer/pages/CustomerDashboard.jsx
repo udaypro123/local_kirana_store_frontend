@@ -51,6 +51,11 @@ const formatDate = (value) => {
   });
 };
 
+const sortOrdersPendingFirst = (orders) => [...orders].sort((a, b) => (
+  Number(b.status === 'pending') - Number(a.status === 'pending') ||
+  new Date(b.createdAt) - new Date(a.createdAt)
+));
+
 export default function CustomerDashboard() {
   const { user, logout } = useAuth();
   const location = useLocation();
@@ -70,6 +75,10 @@ export default function CustomerDashboard() {
     fetchSuppliers();
     fetchMyOrders();
   }, []);
+
+  useEffect(() => {
+    if (activeTab === 'orders') fetchMyOrders();
+  }, [activeTab]);
 
   useEffect(() => {
     if (selectedSuppliers.length === 0) {
@@ -108,7 +117,7 @@ export default function CustomerDashboard() {
   const fetchMyOrders = async () => {
     try {
       const res = await api.get('/market/orders/my');
-      setOrders(res.data.data || []);
+      setOrders(sortOrdersPendingFirst(res.data.data || []));
     } catch (error) {
       toast.error(translateText("Failed to load orders"));
     }
@@ -211,7 +220,6 @@ export default function CustomerDashboard() {
       });
       toast.success(translateText("Order placed successfully"));
       setCart({});
-      await fetchMyOrders();
       if (selectedSuppliers.length > 0) {
         fetchProducts();
       }

@@ -6,7 +6,7 @@ import { useLanguage, translateText } from '@/shared/contexts/LanguageContext';
 import LoadingIndicator from '@/shared/components/LoadingIndicator';
 import { getDisplayText, normalizeRequirementItems } from '@/shared/utils/requirementItems';
 import {
-  ChevronDown, ChevronUp, ClipboardList, Package, ShoppingBag, Store
+  ChevronDown, ClipboardList, Package, ShoppingBag, Store
 } from 'lucide-react';
 
 const orderStatusStyles = {
@@ -24,6 +24,11 @@ const requirementStatus = {
   cancelled: { label: 'Cancelled', badge: 'badge-red' }
 };
 
+const sortOrdersPendingFirst = (orders) => [...orders].sort((a, b) => (
+  Number(b.status === 'pending') - Number(a.status === 'pending') ||
+  new Date(b.createdAt) - new Date(a.createdAt)
+));
+
 export default function MyOrders() {
   const { language, t } = useLanguage();
   const navigate = useNavigate();
@@ -37,23 +42,24 @@ export default function MyOrders() {
   const [expanded, setExpanded] = useState({});
 
   useEffect(() => {
+    if (activeTab !== 'orders') return undefined;
     let active = true;
+    setOrdersLoading(true);
     api.get('/market/orders/my')
       .then((response) => {
-        if (active) setOrders(response.data.data || []);
+        if (active) setOrders(sortOrdersPendingFirst(response.data.data || []));
       })
       .catch((error) => toast.error(error.response?.data?.message || translateText("Failed to load orders")))
       .finally(() => {
         if (active) setOrdersLoading(false);
       });
     return () => { active = false; };
-  }, []);
+  }, [activeTab]);
 
   useEffect(() => {
     let active = true;
     setRequirementsLoading(true);
-    const params = requirementFilter ? { status: requirementFilter } : {};
-    api.get('/requirements/my', { params })
+    api.get('/requirements/my')
       .then((response) => {
         if (active) setRequirements(response.data.data || []);
       })
@@ -62,7 +68,7 @@ export default function MyOrders() {
         if (active) setRequirementsLoading(false);
       });
     return () => { active = false; };
-  }, [requirementFilter]);
+  }, [activeTab]);
 
   const cancelRequirement = async (id) => {
     if (!window.confirm(isHindi
@@ -70,11 +76,9 @@ export default function MyOrders() {
       : translateText("Are you sure you want to cancel this request?"))) return;
     try {
       const response = await api.put(`/requirements/${id}/cancel`);
-      setRequirements((current) => current.flatMap((item) => {
-        if (item._id !== id) return [item];
-        if (requirementFilter && requirementFilter !== 'cancelled') return [];
-        return [{ ...item, status: response.data.data.status }];
-      }));
+      setRequirements((current) => current.map((item) => (
+        item._id === id ? { ...item, status: response.data.data.status } : item
+      )));
       toast.success(isHindi ? 'अनुरोध रद्द कर दिया गया' : translateText("Request cancelled"));
     } catch (error) {
       toast.error(error.response?.data?.message || translateText("Failed to cancel request"));
@@ -88,6 +92,11 @@ export default function MyOrders() {
   const formatDate = (date) => new Date(date).toLocaleString(isHindi ? 'hi-IN' : 'en-IN', {
     day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
   });
+
+  const pendingShopRequests = requirements.filter((request) => request.status === 'pending');
+  const filteredRequirements = requirementFilter
+    ? requirements.filter((request) => request.status === requirementFilter)
+    : requirements;
 
   const tabs = [
     { id: 'orders', label: 'Orders', icon: ShoppingBag },
@@ -122,39 +131,70 @@ export default function MyOrders() {
       </div>
 
       {activeTab === 'orders' && (
-        ordersLoading ? (
+        ordersLoading || requirementsLoading ? (
           <LoadingState />
-        ) : orders.length ? orders.map((order) => (
-          <article key={order._id} className="card space-y-3">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <h2 className="font-semibold">{order.orderNumber}</h2>
-                <p className="text-xs text-gray-500">
-                  {new Date(order.createdAt).toLocaleString()}
-                  {order.supplier?.name ? ` · ${order.supplier.name}` : ''}
-                </p>
-              </div>
-              <span className={`badge ${orderStatusStyles[order.status] || 'badge-blue'}`}>
-                {translateText(order.status)}
-              </span>
-            </div>
-            <div className="divide-y divide-gray-100 dark:divide-gray-800">
-              {order.items?.map((item, index) => (
-                <div key={`${item.product || item.name}-${index}`} className="flex justify-between gap-3 py-2 text-sm">
-                  <span className="flex items-center gap-2">
-                    <Package className="h-4 w-4 text-gray-400" />
-                    {item.name} × {item.quantity}
+        ) : orders.length || pendingShopRequests.length ? (
+          <div className="space-y-3">
+            {pendingShopRequests.map((request) => {
+              const items = normalizeRequirementItems(request.items).filter((item) => item.isValid);
+              return (
+                <article key={`shop-request-${request._id}`} className="card space-y-3">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <h2 className="font-semibold">{request.shop?.name || translateText("Shop")}</h2>
+                      <p className="text-xs text-gray-500 dark:text-gray-400">{formatDate(request.createdAt)}</p>
+                    </div>
+                    <span className="badge badge-yellow">{translateText('pending')}</span>
+                  </div>
+                  <div className="divide-y divide-gray-100 dark:divide-gray-800">
+                    {items.length ? items.map((item, index) => (
+                      <div key={`${item.key}-${index}`} className="flex justify-between gap-3 py-2 text-sm">
+                        <span className="font-medium">{item.name}</span>
+                        <span className="text-gray-600 dark:text-gray-300">×{item.quantity}</span>
+                      </div>
+                    )) : <p className="py-2 text-sm text-gray-500 dark:text-gray-300">{t('no_data_available')}</p>}
+                  </div>
+                  {getDisplayText(request.userNote) && (
+                    <p className="text-xs text-gray-600 dark:text-gray-300">
+                      <strong>{isHindi ? 'आपका नोट:' : translateText("Your note:")}</strong> {getDisplayText(request.userNote)}
+                    </p>
+                  )}
+                </article>
+              );
+            })}
+            {orders.map((order) => (
+              <article key={order._id} className="card space-y-3">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <h2 className="font-semibold">{order.orderNumber}</h2>
+                    <p className="text-xs text-gray-500">
+                      {new Date(order.createdAt).toLocaleString()}
+                      {order.supplier?.name ? ` · ${order.supplier.name}` : ''}
+                    </p>
+                  </div>
+                  <span className={`badge ${orderStatusStyles[order.status] || 'badge-blue'}`}>
+                    {translateText(order.status)}
                   </span>
-                  <span>₹{item.total}</span>
                 </div>
-              ))}
-            </div>
-            <div className="flex justify-between border-t border-gray-100 pt-3 font-semibold dark:border-gray-800">
-              <span>{isHindi ? 'कुल' : translateText("Total")}</span>
-              <span>₹{order.totalAmount}</span>
-            </div>
-          </article>
-        )) : (
+                <div className="divide-y divide-gray-100 dark:divide-gray-800">
+                  {order.items?.map((item, index) => (
+                    <div key={`${item.product || item.name}-${index}`} className="flex justify-between gap-3 py-2 text-sm">
+                      <span className="flex items-center gap-2">
+                        <Package className="h-4 w-4 text-gray-400" />
+                        {item.name} × {item.quantity}
+                      </span>
+                      <span>₹{item.total}</span>
+                    </div>
+                  ))}
+                </div>
+                <div className="flex justify-between border-t border-gray-100 pt-3 font-semibold dark:border-gray-800">
+                  <span>{isHindi ? 'कुल' : translateText("Total")}</span>
+                  <span>₹{order.totalAmount}</span>
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : (
           <EmptyState
             icon={ShoppingBag}
             message={isHindi ? 'अभी कोई ऑर्डर नहीं है' : "You have no orders yet"}
@@ -183,7 +223,7 @@ export default function MyOrders() {
                 className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
                   requirementFilter === status
                     ? 'bg-[color:var(--brand-teal)] text-white'
-                    : 'bg-[color:var(--btn-secondary-bg)] hover:bg-[color:var(--btn-secondary-hover)]'
+                    : 'bg-[color:var(--btn-secondary-bg)] text-gray-900 hover:bg-[color:var(--btn-secondary-hover)] dark:bg-[#1A2830] dark:text-gray-100 dark:hover:bg-[#243640]'
                 }`}
               >
                 {status ? requirementStatus[status].label : (isHindi ? 'सभी' : 'All')}
@@ -193,9 +233,9 @@ export default function MyOrders() {
 
           {requirementsLoading ? (
             <LoadingState />
-          ) : requirements.length ? (
+          ) : filteredRequirements.length ? (
             <div className="space-y-3">
-              {requirements.map((request) => {
+              {filteredRequirements.map((request) => {
                 const config = requirementStatus[request.status] || requirementStatus.pending;
                 const isExpanded = expanded[request._id];
                 const items = normalizeRequirementItems(request.items);
@@ -210,7 +250,7 @@ export default function MyOrders() {
                         </div>
                         <div className="min-w-0">
                           <p className="truncate font-semibold">{request.shop?.name || translateText("Shop")}</p>
-                          <p className="text-xs text-gray-500">{formatDate(request.createdAt)}</p>
+                          <p className="text-xs text-gray-500 dark:text-gray-400">{formatDate(request.createdAt)}</p>
                         </div>
                       </div>
                       <span className={`badge ${config.badge} shrink-0`}>
@@ -222,8 +262,8 @@ export default function MyOrders() {
                       <p className="text-sm text-gray-600 dark:text-gray-300">
                         {items.length} {isHindi ? 'आइटम' : `item${items.length === 1 ? '' : 's'}`}
                       </p>
-                      <button type="button" onClick={() => toggleExpand(request._id)} className="flex items-center gap-1 text-xs text-primary-600">
-                        {isExpanded ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+                      <button type="button" onClick={() => toggleExpand(request._id)} className="flex items-center gap-1 text-xs text-primary-700 dark:text-primary-200">
+                        <ChevronDown className={`h-3.5 w-3.5 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
                         {isExpanded ? (isHindi ? 'छिपाएं' : 'Hide') : (isHindi ? 'विवरण' : 'Details')}
                       </button>
                     </div>
@@ -235,14 +275,14 @@ export default function MyOrders() {
                             <div key={`${item.key}-${index}`} className="flex items-start justify-between gap-3 px-3 py-2 text-sm">
                               <div className="min-w-0 flex-1">
                                 <p className="font-medium">{item.name}</p>
-                                {item.notes && <p className="text-xs text-gray-500">{item.notes}</p>}
+                                {item.notes && <p className="text-xs text-gray-500 dark:text-gray-300">{item.notes}</p>}
                               </div>
-                              <span className="shrink-0 text-gray-500">×{item.quantity}</span>
+                              <span className="shrink-0 text-gray-500 dark:text-gray-300">×{item.quantity}</span>
                             </div>
-                          )) : <p className="px-3 py-4 text-sm text-gray-500">{t('no_data_available')}</p>}
+                          )) : <p className="px-3 py-4 text-sm text-gray-500 dark:text-gray-300">{t('no_data_available')}</p>}
                         </div>
                         {userNote && (
-                          <p className="text-xs text-gray-500"><strong>{isHindi ? 'आपका नोट:' : translateText("Your note:")}</strong> {userNote}</p>
+                          <p className="text-xs text-gray-500 dark:text-gray-300"><strong>{isHindi ? 'आपका नोट:' : translateText("Your note:")}</strong> {userNote}</p>
                         )}
                         {shopNote && (
                           <p className="text-xs text-green-600 dark:text-green-400">
