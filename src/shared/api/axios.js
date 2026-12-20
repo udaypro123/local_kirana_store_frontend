@@ -1,14 +1,7 @@
 import axios from 'axios';
-import backendOrigin from './backendOrigin';
-
-const apiBaseUrl = import.meta.env.DEV
-  ? '/api'
-  : backendOrigin
-    ? `${backendOrigin}/api`
-    : '/api';
 
 const api = axios.create({
-  baseURL: apiBaseUrl,
+  baseURL: '/api',
   timeout: 15000,
   withCredentials: true,
   headers: {
