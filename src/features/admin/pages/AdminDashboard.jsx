@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useRef, useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage, translateText } from '@/shared/contexts/LanguageContext';
 import LoadingIndicator from '@/shared/components/LoadingIndicator';
@@ -15,6 +15,7 @@ export default function AdminDashboard() {
   const [activities, setActivities] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const recentAppointmentsRef = useRef(null);
 
   const loadDashboard = async () => {
     setLoading(true);
@@ -45,12 +46,12 @@ export default function AdminDashboard() {
   );
 
   const statCards = [
-    { label: 'Total Business Owners', value: stats?.totalShopOwners || 0, icon: Users, color: 'text-blue-600 bg-blue-100 dark:bg-blue-900' },
-    { label: 'Active', value: stats?.activeShopOwners || 0, icon: ShieldCheck, color: 'text-green-600 bg-green-100 dark:bg-green-900' },
-    { label: 'Blocked', value: stats?.blockedShopOwners || 0, icon: ShieldBan, color: 'text-red-600 bg-red-100 dark:bg-red-900' },
-    { label: 'Total Customers', value: stats?.totalCustomers || 0, icon: UserPlus, color: 'text-purple-600 bg-purple-100 dark:bg-purple-900' },
-    { label: 'Total Shops', value: stats?.totalShops || 0, icon: Store, color: 'text-orange-600 bg-orange-100 dark:bg-orange-900' },
-    { label: 'Total Appointments', value: stats?.totalAppointments || 0, icon: Calendar, color: 'text-teal-600 bg-teal-100 dark:bg-teal-900' },
+    { label: 'Total Business Owners', value: stats?.totalShopOwners || 0, icon: Users, color: 'text-blue-600 bg-blue-100 dark:bg-blue-900', to: '/manage-owners' },
+    { label: 'Active', value: stats?.activeShopOwners || 0, icon: ShieldCheck, color: 'text-green-600 bg-green-100 dark:bg-green-900', to: '/manage-owners?status=active' },
+    { label: 'Blocked', value: stats?.blockedShopOwners || 0, icon: ShieldBan, color: 'text-red-600 bg-red-100 dark:bg-red-900', to: '/manage-owners?status=blocked' },
+    { label: 'Total Customers', value: stats?.totalCustomers || 0, icon: UserPlus, color: 'text-purple-600 bg-purple-100 dark:bg-purple-900', to: '/manage-users' },
+    { label: 'Total Shops', value: stats?.totalShops || 0, icon: Store, color: 'text-orange-600 bg-orange-100 dark:bg-orange-900', to: '/manage-owners' },
+    { label: 'Total Appointments', value: stats?.totalAppointments || 0, icon: Calendar, color: 'text-teal-600 bg-teal-100 dark:bg-teal-900', target: 'recent-appointments' },
   ];
 
   return (
@@ -60,15 +61,25 @@ export default function AdminDashboard() {
 
       {/* Stats Grid */}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-        {statCards.map((card, i) => (
-          <div key={i} className="card p-4 flex flex-col items-center text-center gap-2 cursor-pointer hover:shadow-md transition-shadow"
-            onClick={() => card.label.includes('Business') ? navigate('/manage-owners') : null}>
+        {statCards.map((card) => (
+          <button
+            key={card.label}
+            type="button"
+            className="card p-4 flex flex-col items-center text-center gap-2 cursor-pointer hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-600 transition-shadow"
+            onClick={() => {
+              if (card.to) {
+                navigate(card.to);
+              } else {
+                recentAppointmentsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }
+            }}
+          >
             <div className={`w-10 h-10 rounded-full flex items-center justify-center ${card.color}`}>
               <card.icon className="h-5 w-5" />
             </div>
             <p className="text-2xl font-bold">{card.value}</p>
             <p className="text-xs text-gray-500">{translateText(card.label)}</p>
-          </div>
+          </button>
         ))}
       </div>
 
@@ -125,7 +136,7 @@ export default function AdminDashboard() {
         </div>
 
         {/* Recent Appointments */}
-        <div className="card">
+        <div className="card" id="recent-appointments" ref={recentAppointmentsRef}>
           <h2 className="font-semibold text-lg flex items-center gap-2 mb-4">
             <Calendar className="h-5 w-5" />{translateText("Recent Appointments")}</h2>
           {activities?.recentAppointments?.length > 0 ? (

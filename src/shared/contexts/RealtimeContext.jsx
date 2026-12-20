@@ -2,7 +2,6 @@ import { createContext, useContext, useEffect, useState } from 'react';
 import { useAuth } from '@/shared/contexts/AuthContext';
 import toast from 'react-hot-toast';
 import { translateText } from '@/shared/contexts/LanguageContext';
-import backendOrigin from '@/shared/api/backendOrigin';
 
 const RealtimeContext = createContext(null);
 
@@ -18,12 +17,16 @@ export function RealtimeProvider({ children }) {
 
     let connection;
     let cancelled = false;
+    const socketUrl = import.meta.env.VITE_SOCKET_URL?.trim();
+
+    if (!socketUrl) {
+      setSocket(null);
+      return undefined;
+    }
 
     import('socket.io-client')
       .then(({ io }) => {
         if (cancelled) return;
-        const socketUrl = import.meta.env.VITE_SOCKET_URL
-          || (import.meta.env.DEV ? undefined : backendOrigin || undefined);
         connection = io(socketUrl, {
           withCredentials: true,
           reconnection: true,

@@ -106,7 +106,12 @@ export default function Dashboard() {
     <div className="dashboard-page">
       <section className="dashboard-welcome">
         <div>
-          <span className="dashboard-kicker">{todayLabel}</span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="dashboard-kicker">{todayLabel}</span>
+            <span className="inline-flex items-center rounded-full border border-teal-200 bg-teal-50 px-2.5 py-1 text-[11px] font-semibold text-teal-700 dark:border-teal-800 dark:bg-teal-950/30 dark:text-teal-300">
+              {t('shopkeeper_portal')}
+            </span>
+          </div>
           <h1>{greeting}, {user?.name?.split(' ')[0] || t('dashboard')} <span aria-hidden="true">☁️</span></h1>
           <p>{translateText("Here's what's happening at your store today.")}</p>
         </div>

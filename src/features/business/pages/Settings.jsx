@@ -349,8 +349,8 @@ export default function Settings() {
   }
 
   return (
-    <div className="space-y-6 max-w-2xl">
-      <h1 className="text-2xl font-bold flex items-center gap-2">
+    <div className="grid items-start gap-6 lg:grid-cols-2">
+      <h1 className="text-2xl font-bold flex items-center gap-2 lg:col-span-2">
         <SettingsIcon className="h-6 w-6" /> {t('settings')}
       </h1>
 

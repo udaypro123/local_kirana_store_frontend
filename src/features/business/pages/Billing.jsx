@@ -165,11 +165,14 @@ export default function Billing() {
   const total = subtotal + taxAmount - discountAmount;
 
   const handleCreateBill = async () => {
-    if (items.length === 0) { toast.error(t('add_item')); return; }
+    if (items.length === 0) {
+      toast.error(t('billing_add_item_required'));
+      return;
+    }
     setLoading(true);
     try {
       if (paymentMethod === 'credit' && !selectedCustomer) {
-        toast.error(translateText("Please select customer for credit bill"));
+        toast.error(t('billing_credit_customer_required'));
         return;
       }
 
@@ -183,15 +186,15 @@ export default function Billing() {
 
         const splitTotal = splitPayload.cash + splitPayload.upi + splitPayload.card;
         if (splitTotal <= 0) {
-          toast.error(translateText("Enter split payment amount"));
+          toast.error(t('billing_split_amount_required'));
           return;
         }
         if (splitTotal > total) {
-          toast.error(translateText("Split payment cannot exceed total"));
+          toast.error(t('billing_split_exceeds_total'));
           return;
         }
         if (splitTotal < total && !selectedCustomer) {
-          toast.error(translateText("Select customer if payment is partially due"));
+          toast.error(t('billing_partial_due_customer_required'));
           return;
         }
       }
@@ -219,7 +222,7 @@ export default function Billing() {
 
       const res = await api.post('/bills', payload);
       setCompletedBill(res.data.data);
-      toast.success(translateText("Bill created! / बिल बना!"));
+      toast.success(t('billing_created'));
       // Reset
       setItems([]);
       setSelectedCustomer(null);
@@ -227,7 +230,7 @@ export default function Billing() {
       setPaymentMethod('cash');
       setSplitPayment({ cash: '', upi: '', card: '' });
     } catch (err) {
-      toast.error(err.response?.data?.message || translateText("Failed to create bill"));
+      toast.error(err.response?.data?.message || t('billing_create_failed'));
     } finally {
       setLoading(false);
     }
@@ -539,7 +542,7 @@ export default function Billing() {
 
             <button
               onClick={handleCreateBill}
-              disabled={loading || items.length === 0}
+              disabled={loading}
               className="btn-success w-full mt-4 text-lg py-3 no-print"
             >
               {loading ? t('loading') : `${t('save')} & ${t('print_bill')}`}

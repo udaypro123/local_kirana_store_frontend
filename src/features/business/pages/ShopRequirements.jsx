@@ -3,9 +3,10 @@ import api from '@/shared/api/axios';
 import toast from 'react-hot-toast';
 import { useLanguage, translateText } from '@/shared/contexts/LanguageContext';
 import LoadingIndicator from '@/shared/components/LoadingIndicator';
+import { getDisplayText, normalizeRequirementItems } from '@/shared/utils/requirementItems';
 import {
   ClipboardList, Clock, CheckCircle, XCircle, Package,
-  User, Phone, Loader2, ChevronDown, ChevronUp, Search, Receipt,
+  User, Phone, Loader2, ChevronDown, Search, Receipt,
   Plus, Trash2, Printer, X
 } from 'lucide-react';
 
@@ -114,20 +115,20 @@ export default function ShopRequirements() {
       return;
     }
     const selected = selectedItems[requirement._id] || {};
-    const items = requirement.items
-      .map((item, index) => {
-        const priceMatch = item.notes?.match(/₹\s*(\d+(?:\.\d+)?)/);
-        const unitMatch = item.notes?.match(/\/\s*([a-zA-Z]+)/);
+    const items = normalizeRequirementItems(requirement.items)
+      .filter((item) => item.isValid && (selected[item.index] ?? true))
+      .map((item) => {
+        const priceMatch = item.notes.match(/₹\s*(\d+(?:\.\d+)?)/);
+        const unitMatch = item.notes.match(/\/\s*([a-zA-Z]+)/);
         const parsedQuantity = Number.parseFloat(item.quantity);
         return {
-          id: `${requirement._id}-${index}`,
+          id: `${requirement._id}-${item.index}`,
           name: item.name,
           quantity: Number.isFinite(parsedQuantity) && parsedQuantity > 0 ? parsedQuantity : 1,
           unit: unitMatch?.[1]?.toLowerCase() || 'piece',
           price: priceMatch ? Number(priceMatch[1]) : ''
         };
-      })
-      .filter((_, index) => selected[index] ?? true);
+      });
 
     if (!items.length) {
       toast.error(translateText("Select at least one item to generate a bill"));
@@ -282,8 +283,13 @@ export default function ShopRequirements() {
             const cfg = statusConfig[req.status] || statusConfig.pending;
             const isExpanded = expanded[req._id];
             const nextStatuses = statusFlow[req.status] || [];
-            const selectedCount = req.items.reduce(
-              (count, _, index) => count + (selectedItems[req._id]?.[index] ?? true ? 1 : 0),
+            const items = normalizeRequirementItems(req.items);
+            const displayItems = items.filter((item) => item.isValid && item.name.trim());
+            const detailsId = `requirement-details-${req._id}`;
+            const selectedCount = displayItems.reduce(
+              (count, item) => count + (
+                item.isValid && (selectedItems[req._id]?.[item.index] ?? true) ? 1 : 0
+              ),
               0
             );
             return (
@@ -307,24 +313,34 @@ export default function ShopRequirements() {
 
                 <div className="mt-3 flex items-center justify-between">
                   <p className="text-sm text-gray-600 dark:text-gray-300">
-                    {req.items.length}{" "}{translateText(req.items.length === 1 ? 'item' : 'items')} · {formatDate(req.createdAt)}
+                    {items.length}{" "}{translateText(items.length === 1 ? 'item' : 'items')} · {formatDate(req.createdAt)}
                   </p>
-                  <button onClick={() => toggleExpand(req._id)} className="text-xs text-primary-600 flex items-center gap-1">
-                    {isExpanded ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+                  <button
+                    type="button"
+                    id={`${detailsId}-toggle`}
+                    aria-expanded={Boolean(isExpanded)}
+                    aria-controls={detailsId}
+                    onClick={(event) => {
+                      event.preventDefault();
+                      toggleExpand(req._id);
+                    }}
+                    className="text-xs text-primary-600 flex items-center gap-1"
+                  >
+                    <ChevronDown className={`h-3.5 w-3.5 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
                     {isExpanded ? translateText("Hide") : translateText("Details")}
                   </button>
                 </div>
 
                 {isExpanded && (
-                  <div className="mt-3 space-y-3">
+                  <div id={detailsId} role="region" aria-labelledby={`${detailsId}-toggle`} className="mt-3 min-h-12 space-y-3">
                     {/* Item list */}
                     <div className="overflow-hidden rounded-lg border border-gray-200 dark:border-gray-700 divide-y divide-gray-200 dark:divide-gray-700">
-                      {req.items.map((item, i) => (
-                        <label key={i} className="flex cursor-pointer items-center gap-3 bg-white px-3 py-3 text-gray-900 dark:bg-gray-900 dark:text-gray-100">
+                      {displayItems.length ? displayItems.map((item) => (
+                        <label key={item.key} className="flex cursor-pointer items-center gap-3 bg-white px-3 py-3 text-gray-900 dark:bg-gray-900 dark:text-gray-100">
                           <input
                             type="checkbox"
-                            checked={selectedItems[req._id]?.[i] ?? true}
-                            onChange={() => toggleItemSelected(req._id, i)}
+                            checked={selectedItems[req._id]?.[item.index] ?? true}
+                            onChange={() => toggleItemSelected(req._id, item.index)}
                             aria-label={`Include ${item.name} in bill`}
                             className="h-4 w-4 accent-primary-600"
                           />
@@ -334,11 +350,11 @@ export default function ShopRequirements() {
                             {item.notes && <p className="text-xs font-semibold text-gray-600 dark:text-gray-300">{item.notes}</p>}
                           </div>
                         </label>
-                      ))}
+                      )) : <p className="px-3 py-4 text-sm text-gray-500">{t('no_data_available')}</p>}
                     </div>
 
-                    {req.userNote && <p className="text-xs text-gray-500"><strong>{translateText("Customer note:")}</strong> {req.userNote}</p>}
-                    {req.shopNote && <p className="text-xs text-green-600"><strong>{translateText("Your reply:")}</strong> {req.shopNote}</p>}
+                    {getDisplayText(req.userNote) && <p className="text-xs text-gray-500"><strong>{translateText("Customer note:")}</strong> {getDisplayText(req.userNote)}</p>}
+                    {getDisplayText(req.shopNote) && <p className="text-xs text-green-600"><strong>{translateText("Your reply:")}</strong> {getDisplayText(req.shopNote)}</p>}
 
                     <button
                       type="button"

@@ -4,6 +4,7 @@ import api from '@/shared/api/axios';
 import toast from 'react-hot-toast';
 import { useLanguage, translateText } from '@/shared/contexts/LanguageContext';
 import LoadingIndicator from '@/shared/components/LoadingIndicator';
+import { getDisplayText, normalizeRequirementItems } from '@/shared/utils/requirementItems';
 import {
   ChevronDown, ChevronUp, ClipboardList, Package, ShoppingBag, Store
 } from 'lucide-react';
@@ -24,7 +25,7 @@ const requirementStatus = {
 };
 
 export default function MyOrders() {
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
   const navigate = useNavigate();
   const isHindi = language === 'hi';
   const [activeTab, setActiveTab] = useState('orders');
@@ -197,6 +198,9 @@ export default function MyOrders() {
               {requirements.map((request) => {
                 const config = requirementStatus[request.status] || requirementStatus.pending;
                 const isExpanded = expanded[request._id];
+                const items = normalizeRequirementItems(request.items);
+                const userNote = getDisplayText(request.userNote);
+                const shopNote = getDisplayText(request.shopNote);
                 return (
                   <article key={request._id} className="card">
                     <div className="flex items-start justify-between gap-3">
@@ -216,7 +220,7 @@ export default function MyOrders() {
 
                     <div className="mt-3 flex items-center justify-between">
                       <p className="text-sm text-gray-600 dark:text-gray-300">
-                        {request.items.length} {isHindi ? 'आइटम' : `item${request.items.length === 1 ? '' : 's'}`}
+                        {items.length} {isHindi ? 'आइटम' : `item${items.length === 1 ? '' : 's'}`}
                       </p>
                       <button type="button" onClick={() => toggleExpand(request._id)} className="flex items-center gap-1 text-xs text-primary-600">
                         {isExpanded ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
@@ -227,19 +231,22 @@ export default function MyOrders() {
                     {isExpanded && (
                       <div className="mt-3 space-y-2">
                         <div className="divide-y divide-gray-100 rounded-lg border border-gray-100 dark:divide-gray-700 dark:border-gray-700">
-                          {request.items.map((item, index) => (
-                            <div key={`${item.name}-${index}`} className="flex items-center justify-between px-3 py-2 text-sm">
-                              <span>{item.name}</span>
-                              <span className="text-gray-500">×{item.quantity}</span>
+                          {items.length ? items.map((item, index) => (
+                            <div key={`${item.key}-${index}`} className="flex items-start justify-between gap-3 px-3 py-2 text-sm">
+                              <div className="min-w-0 flex-1">
+                                <p className="font-medium">{item.name}</p>
+                                {item.notes && <p className="text-xs text-gray-500">{item.notes}</p>}
+                              </div>
+                              <span className="shrink-0 text-gray-500">×{item.quantity}</span>
                             </div>
-                          ))}
+                          )) : <p className="px-3 py-4 text-sm text-gray-500">{t('no_data_available')}</p>}
                         </div>
-                        {request.userNote && (
-                          <p className="text-xs text-gray-500"><strong>{isHindi ? 'आपका नोट:' : translateText("Your note:")}</strong> {request.userNote}</p>
+                        {userNote && (
+                          <p className="text-xs text-gray-500"><strong>{isHindi ? 'आपका नोट:' : translateText("Your note:")}</strong> {userNote}</p>
                         )}
-                        {request.shopNote && (
+                        {shopNote && (
                           <p className="text-xs text-green-600 dark:text-green-400">
-                            <strong>{isHindi ? 'दुकान का जवाब:' : translateText("Shop reply:")}</strong> {request.shopNote}
+                            <strong>{isHindi ? 'दुकान का जवाब:' : translateText("Shop reply:")}</strong> {shopNote}
                           </p>
                         )}
                         {request.status === 'ready' && (

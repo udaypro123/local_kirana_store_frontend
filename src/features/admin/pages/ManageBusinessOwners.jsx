@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useLanguage, translateText } from '@/shared/contexts/LanguageContext';
 import LoadingIndicator from '@/shared/components/LoadingIndicator';
 import {
@@ -17,9 +18,12 @@ import {
 
 export default function ManageBusinessOwners() {
   const { t } = useLanguage();
+  const [searchParams] = useSearchParams();
+  const requestedStatus = searchParams.get('status');
+  const initialFilter = ['active', 'blocked'].includes(requestedStatus) ? requestedStatus : 'all';
   const [owners, setOwners] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState('all');
+  const [filter, setFilter] = useState(initialFilter);
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [pagination, setPagination] = useState(null);

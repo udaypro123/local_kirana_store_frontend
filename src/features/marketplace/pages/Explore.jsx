@@ -70,6 +70,9 @@ export default function Explore() {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
+          <span className="mb-2 inline-flex items-center rounded-full border border-teal-200 bg-teal-50 px-2.5 py-1 text-[11px] font-semibold text-teal-700 dark:border-teal-800 dark:bg-teal-950/30 dark:text-teal-300">
+            {t('customer_portal')}
+          </span>
           <h1 className="text-2xl font-bold">
             {language === 'hi' ? 'दुकानें खोजें' : translateText("Explore Shops")}
           </h1>
