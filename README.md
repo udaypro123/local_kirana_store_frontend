@@ -8,8 +8,6 @@ staff, customers, and suppliers.
 
 - Node.js 20 or later
 - npm
-- The kiranaGo backend running at `http://localhost:5000` for API, uploads, and
-  realtime features
 
 ## Getting started
 
@@ -19,7 +17,8 @@ npm run dev
 ```
 
 Vite serves the app at `http://localhost:5173`. Its development server proxies
-`/api`, `/uploads`, and `/socket.io` to the backend on port 5000.
+`/api`, `/uploads`, and `/socket.io` to the backend configured by
+`VITE_DEV_PROXY_TARGET`.
 
 ## Available scripts
 
@@ -39,10 +38,16 @@ See [ARCHITECTURE.md](./ARCHITECTURE.md) for the architecture and import convent
 
 ## Configuration
 
-The frontend uses relative `/api` requests and the Vite development proxy
-configured in `vite.config.js`. Do not commit credentials or local environment
-files. If environment-based configuration is introduced, document the required
-variables here and provide only non-secret examples in `.env.example`.
+Configure these variables in the frontend `.env` file:
+
+- `VITE_BACKEND_ORIGIN` — backend origin for production API and media requests.
+- `VITE_SOCKET_URL` — optional realtime server URL; defaults to
+  `VITE_BACKEND_ORIGIN` in production.
+- `VITE_DEV_PROXY_TARGET` — backend target for the local Vite proxy.
+
+The `.env` file uses the deployed backend origin and a local development
+backend at `http://localhost:5000`. These values are public configuration, not
+secrets. Never put credentials or private secrets in the frontend `.env` file.
 
 ## Security
 

@@ -22,7 +22,9 @@ export function RealtimeProvider({ children }) {
     import('socket.io-client')
       .then(({ io }) => {
         if (cancelled) return;
-        connection = io(import.meta.env.VITE_SOCKET_URL || backendOrigin || undefined, {
+        const socketUrl = import.meta.env.VITE_SOCKET_URL
+          || (import.meta.env.DEV ? undefined : backendOrigin || undefined);
+        connection = io(socketUrl, {
           withCredentials: true,
           reconnection: true,
           reconnectionAttempts: 10,

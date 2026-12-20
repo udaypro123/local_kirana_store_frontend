@@ -3,8 +3,24 @@ import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 
 export default defineConfig(({ mode }) => {
-  const backendEnv = loadEnv(mode, fileURLToPath(new URL('../backend', import.meta.url)), '')
-  const backendTarget = `http://localhost:${backendEnv.PORT || 5000}`
+  const frontendRoot = fileURLToPath(new URL('.', import.meta.url))
+  const frontendEnv = loadEnv(mode, frontendRoot, '')
+  const backendTarget = frontendEnv.VITE_DEV_PROXY_TARGET || frontendEnv.VITE_BACKEND_ORIGIN
+  const proxy = backendTarget ? {
+    '/api': {
+      target: backendTarget,
+      changeOrigin: true,
+    },
+    '/uploads': {
+      target: backendTarget,
+      changeOrigin: true,
+    },
+    '/socket.io': {
+      target: backendTarget,
+      changeOrigin: true,
+      ws: true,
+    }
+  } : undefined
 
   return {
     plugins: [react()],
@@ -15,21 +31,7 @@ export default defineConfig(({ mode }) => {
     },
     server: {
       port: 5173,
-      proxy: {
-        '/api': {
-          target: backendTarget,
-          changeOrigin: true,
-        },
-        '/uploads': {
-          target: backendTarget,
-          changeOrigin: true,
-        },
-        '/socket.io': {
-          target: backendTarget,
-          changeOrigin: true,
-          ws: true,
-        }
-      }
+      proxy
     }
   }
 })

@@ -1,6 +1,6 @@
 import backendOrigin from '@/shared/api/backendOrigin';
 
-const mediaOrigin = backendOrigin || (import.meta.env.DEV ? 'http://localhost:5000' : '');
+const mediaOrigin = import.meta.env.DEV ? '' : backendOrigin;
 
 export default function getMediaUrl(url) {
   if (!url) return '';
