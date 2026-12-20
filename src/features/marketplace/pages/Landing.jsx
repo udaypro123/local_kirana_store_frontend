@@ -23,25 +23,25 @@ import { translateText } from '@/shared/contexts/LanguageContext';
 const promises = [
   {
     icon: MapPin,
-    title: 'Near you, by design',
-    description: 'Find the stores and everyday essentials that are already part of your neighbourhood.'
+    title: 'Nearby shops',
+    description: 'See local stores around you and the everyday items they carry.'
   },
   {
     icon: HeartHandshake,
-    title: 'Built for real relationships',
-    description: 'Keep the trust of your local shop while making requests, updates and follow-ups easier.'
+    title: 'Easy order updates',
+    description: 'Share your list and stay up to date as your shop gets it ready.'
   },
   {
     icon: PackageCheck,
-    title: 'Small things, sorted',
-    description: 'From a quick grocery list to better shop records, keep daily commerce moving simply.'
+    title: 'Simple shop tools',
+    description: 'Manage products, stock, billing and customer records in one place.'
   }
 ];
 
 const capabilities = [
-  { icon: ShoppingBasket, title: 'For everyday shopping', text: 'Discover nearby stores, share what you need and keep your regular shopping close.' },
-  { icon: Boxes, title: 'For growing stores', text: 'Bring billing, stock, customers and khata into one calmer working day.' },
-  { icon: ShieldCheck, title: 'With your trust intact', text: 'Your local connection stays human. kiranaGo simply gives it a better rhythm.' }
+  { icon: ShoppingBasket, title: 'For customers', text: 'Find a nearby shop, share a list and check order updates.' },
+  { icon: Boxes, title: 'For shopkeepers', text: 'Manage products, inventory, bills and customer credit.' },
+  { icon: ShieldCheck, title: 'Local by nature', text: 'Connect with customers while keeping the personal service your shop is known for.' }
 ];
 
 export default function Landing() {
@@ -83,9 +83,9 @@ export default function Landing() {
 
       <section className="landing-hero" id="home">
         <div className="landing-hero-copy">
-          <span className="landing-kicker"><span />{translateText('THE LOCAL WAY, MADE EASIER')}</span>
-          <h1>{translateText('Your everyday kirana,')} <em>{translateText('a little closer.')}</em></h1>
-          <p>{translateText('kiranaGo brings customers and neighbourhood stores together with the warmth of local shopping and the ease of a simple digital experience.')}</p>
+          <span className="landing-kicker"><span />{translateText('FIND YOUR LOCAL KIRANA')}</span>
+          <h1>{translateText('Your neighbourhood shop,')} <em>{translateText('a little closer.')}</em></h1>
+          <p>{translateText('Find nearby kirana shops, share your shopping list, and stay in touch with the stores you trust.')}</p>
           <div className="landing-hero-actions">
             <Link to="/register" className="landing-primary-button">
               <UserRound size={17} />{translateText('Create customer account')}<ArrowRight size={16} />
@@ -96,7 +96,7 @@ export default function Landing() {
           </div>
           <div className="landing-hero-note">
             <BadgeCheck size={16} />
-            <span>{translateText('Made for local trust, everyday convenience and better store days.')}</span>
+            <span>{translateText('Local shops, simple lists and easy updates.')}</span>
           </div>
         </div>
 
@@ -132,21 +132,21 @@ export default function Landing() {
 
       <section className="landing-paths" id="how-it-works">
         <div className="landing-section-intro">
-          <span className="landing-kicker"><span />{translateText('START WHERE YOU ARE')}</span>
-          <h2>{translateText('One simple place.')} <em>{translateText('Two easy ways in.')}</em></h2>
-          <p>{translateText('Whether you are here to shop nearby or make your store easier to run, choose your next step.')}</p>
+          <span className="landing-kicker"><span />{translateText('GET STARTED')}</span>
+          <h2>{translateText('Get started with kiranaGo')}</h2>
+          <p>{translateText('Choose how you want to use kiranaGo.')}</p>
         </div>
         <div className="landing-path-grid">
           <Link to="/register" className="landing-path-card landing-path-card-customer">
             <span className="landing-path-number">01</span>
             <span className="landing-path-icon"><ShoppingBasket size={24} /></span>
-            <span className="landing-path-content"><strong>{translateText('I am a customer')}</strong><small>{translateText('Find nearby shops, share lists and stay connected to the stores you already trust.')}</small></span>
+            <span className="landing-path-content"><strong>{translateText('I am a customer')}</strong><small>{translateText('Find local shops, send your list and get order updates.')}</small></span>
             <ArrowUpRight className="landing-path-arrow" size={20} />
           </Link>
           <Link to="/shopkeeper-request" className="landing-path-card landing-path-card-owner" id="shopkeepers">
             <span className="landing-path-number">02</span>
             <span className="landing-path-icon"><Store size={24} /></span>
-            <span className="landing-path-content"><strong>{translateText('I run a local store')}</strong><small>{translateText('Tell us about your shop and request access to tools built for your everyday business.')}</small></span>
+            <span className="landing-path-content"><strong>{translateText('I run a local store')}</strong><small>{translateText('Request access to tools for products, stock, billing and customers.')}</small></span>
             <ArrowUpRight className="landing-path-arrow" size={20} />
           </Link>
         </div>
@@ -154,9 +154,9 @@ export default function Landing() {
 
       <section className="landing-promises" id="why-kiranago">
         <div className="landing-section-intro landing-section-intro-centered">
-          <span className="landing-kicker"><span />{translateText('WHY KIRANAGO')}</span>
-          <h2>{translateText('Technology that still feels')} <em>{translateText('local.')}</em></h2>
-          <p>{translateText('The best neighbourhood commerce is personal. We keep it that way while making the little tasks feel lighter.')}</p>
+          <span className="landing-kicker"><span />{translateText('WHAT YOU CAN DO')}</span>
+          <h2>{translateText('Useful tools for shopping and shopkeeping.')}</h2>
+          <p>{translateText('A simple way for customers and local stores to stay connected.')}</p>
         </div>
         <div className="landing-promise-grid">
           {promises.map(({ icon: Icon, title, description }) => (
@@ -173,8 +173,8 @@ export default function Landing() {
         <div className="landing-story-stamp"><Store size={21} /><span>{translateText('Made for the neighbourhood')}</span></div>
         <div className="landing-story-copy">
           <span className="landing-kicker"><span />{translateText('THE KIRANA STORY')}</span>
-          <h2>{translateText('Small shops keep big parts of our days moving.')}</h2>
-          <p>{translateText('A familiar face, a quick call, the thing you forgot to add to the list. kiranaGo is built around that everyday rhythm, so local stores can serve better and customers can shop with more ease.')}</p>
+          <h2>{translateText('Local shops are part of everyday life.')}</h2>
+          <p>{translateText('kiranaGo helps customers connect with nearby shops and gives shopkeepers simple tools to manage daily work.')}</p>
         </div>
         <div className="landing-capability-list">
           {capabilities.map(({ icon: Icon, title, text }) => (
@@ -188,9 +188,9 @@ export default function Landing() {
 
       <section className="landing-final-cta">
         <div>
-          <span className="landing-kicker"><span />{translateText('YOUR NEXT SHOPPING DAY')}</span>
-          <h2>{translateText('Keep local shopping local.')}</h2>
-          <p>{translateText('Create your free customer account or tell us about your store. Your next better day can start here.')}</p>
+          <span className="landing-kicker"><span />{translateText('GET STARTED')}</span>
+          <h2>{translateText('Ready to get started?')}</h2>
+          <p>{translateText('Create a customer account or request access for your store.')}</p>
         </div>
         <div className="landing-final-actions">
           <Link to="/register" className="landing-primary-button">{translateText('Join as a customer')}<ArrowRight size={16} /></Link>
