@@ -346,7 +346,7 @@ export default function CustomerDashboard() {
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <p className="text-xl font-bold">{value}</p>
-                      <p className="text-xs uppercase tracking-wide text-[color:var(--muted-text)] dark:text-gray-400">{label}</p>
+                      <p className="text-xs uppercase tracking-wide text-[color:var(--muted-text)] dark:text-gray-400">{translateText(label)}</p>
                     </div>
                     <Icon className="h-4 w-4 text-[color:var(--brand-teal)]" />
                   </div>

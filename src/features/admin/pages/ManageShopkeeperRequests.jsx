@@ -37,7 +37,7 @@ export default function ManageShopkeeperRequests() {
     setUpdating(id);
     try {
       await updateShopkeeperRequest(id, nextStatus);
-      toast.success(translateText(`Request ${nextStatus}`));
+      toast.success(translateText(nextStatus === 'approved' ? 'Request approved' : 'Request rejected'));
       await loadRequests();
     } catch (error) {
       toast.error(error.response?.data?.message || translateText('Could not update request'));
