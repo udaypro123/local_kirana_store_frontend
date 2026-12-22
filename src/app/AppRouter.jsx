@@ -109,6 +109,10 @@ export default function AppRouter() {
             <Route path="settings" element={<Settings />} />
           </Route>
 
+          <Route element={<RequireRole roles={['customer']} />}>
+            <Route path="settings" element={<Settings />} />
+          </Route>
+
           <Route element={<RequireRole roles={['customer', 'shopOwner']} />}>
             <Route path="communications" element={<Communications />} />
           </Route>

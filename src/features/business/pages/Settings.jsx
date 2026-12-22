@@ -14,6 +14,7 @@ export default function Settings() {
   const { mode, toggleMode } = useTheme();
   const { user, loadUser } = useAuth();
   const isCustomer = user?.role === 'customer';
+  const isAdmin = user?.role === 'admin';
   const [shop, setShop] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -39,13 +40,13 @@ export default function Settings() {
   });
 
   useEffect(() => {
-    if (isCustomer) {
+    if (isCustomer || isAdmin) {
       setLoading(false);
       return;
     }
 
     fetchShop();
-  }, [isCustomer]);
+  }, [isCustomer, isAdmin]);
 
   useEffect(() => {
     if (!isCustomer && shop?.location?.coordinates?.length === 2) {
@@ -409,7 +410,7 @@ export default function Settings() {
           </dl>
           {locationPanel}
         </section>
-      ) : (
+      ) : isAdmin ? null : (
       <>
       {/* Shop Profile */}
       <form onSubmit={handleSaveShop} className="card space-y-4">
