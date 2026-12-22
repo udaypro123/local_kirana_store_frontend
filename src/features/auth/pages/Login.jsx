@@ -24,6 +24,14 @@ export default function Login() {
   const [sendingOtp, setSendingOtp] = useState(false);
   const [resettingPassword, setResettingPassword] = useState(false);
 
+  const demoAccounts = [
+    { roleKey: 'demo_role_admin', name: 'KiranaGo Admin', phone: '9876500001', color: 'violet' },
+    { roleKey: 'demo_role_owner', name: 'Ramesh Sharma', phone: '9876500002', color: 'teal' },
+    { roleKey: 'demo_role_staff', name: 'Priya Verma', phone: '9876500003', color: 'blue' },
+    { roleKey: 'demo_role_supplier', name: 'Amit Supplier', phone: '9876500004', color: 'amber' },
+    { roleKey: 'demo_role_customer', name: 'Sunita Gupta', phone: '9876500005', color: 'rose' }
+  ];
+
   if (user) return <Navigate to="/" />;
 
   const resetForgotState = () => {
@@ -179,6 +187,32 @@ export default function Login() {
             >
               {loading ? t('loading') : t('login')}
             </button>
+
+            <div className="demo-access">
+              <div className="demo-access-heading">
+                <span>{t('demo_access_title')}</span>
+                <small>{t('demo_access_password')}</small>
+              </div>
+              <div className="demo-account-grid">
+                {demoAccounts.map((account) => (
+                  <button
+                    key={account.phone}
+                    type="button"
+                    className={`demo-account demo-account-${account.color}`}
+                    onClick={() => {
+                      setPhone(account.phone);
+                      setPassword('demo123456');
+                    }}
+                    title={translateText('Fill demo login details')}
+                    aria-label={`${t(account.roleKey)}: ${account.phone}`}
+                  >
+                    <span className="demo-account-role">{t(account.roleKey)}</span>
+                    <strong>{account.name}</strong>
+                    <code>{account.phone}</code>
+                  </button>
+                ))}
+              </div>
+            </div>
 
             <div className="auth-divider">{translateText("or")}</div>
 
