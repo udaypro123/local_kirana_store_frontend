@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { BookOpen, MapPin, RotateCw } from 'lucide-react';
 import { useAuth } from '@/shared/contexts/AuthContext';
 import { useLanguage } from '@/shared/contexts/LanguageContext';
@@ -10,7 +10,6 @@ export default function LocationAccessGate({ children }) {
   const { user } = useAuth();
   const { t } = useLanguage();
   const location = useLocation();
-  const navigate = useNavigate();
   const [status, setStatus] = useState('checking');
   const [retryCount, setRetryCount] = useState(0);
   const requestVersion = useRef(0);
@@ -78,9 +77,9 @@ export default function LocationAccessGate({ children }) {
             <RotateCw className="h-4 w-4" />
             {t('retry')}
           </button>
-          <button type="button" className="btn-secondary" onClick={() => navigate('/settings')}>
+          <Link to="/settings" className="btn-secondary">
             {t('location_open_settings')}
-          </button>
+          </Link>
         </div>
       </section>
     );
@@ -106,9 +105,9 @@ export default function LocationAccessGate({ children }) {
             {t(user.role === 'customer' ? 'customer_location_required_message' : 'shop_location_required_message')}
           </p>
         </div>
-        <button type="button" className="btn-primary w-full" onClick={() => navigate('/settings')}>
+        <Link to="/settings" className="btn-primary w-full text-center">
           {t('location_open_settings')}
-        </button>
+        </Link>
         <Link to="/guide" className="inline-flex items-center gap-2 text-sm font-medium text-primary-700 underline dark:text-primary-300">
           <BookOpen className="h-4 w-4" />
           {t('read_user_guide')}
