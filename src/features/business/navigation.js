@@ -16,7 +16,7 @@ const businessNavigation = [
   { path: '/udhaar', icon: CreditCard, key: 'udhaar', permission: 'billing' },
   { path: '/reports', icon: BarChart3, key: 'reports', permission: 'reports' },
   { path: '/guide', icon: BookOpen, key: 'user_guide', roles: ['shopOwner'] },
-  { path: '/settings', icon: Settings, key: 'settings' }
+  { path: '/settings', icon: Settings, key: 'settings', roles: ['shopOwner'] }
 ];
 
 export default businessNavigation;

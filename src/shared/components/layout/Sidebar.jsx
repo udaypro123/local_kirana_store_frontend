@@ -17,7 +17,9 @@ export default function Sidebar({ open, onClose }) {
   else if (user?.supplierProfile) navItems = supplierNavigation;
   else if (user?.role === 'staff') {
     navItems = businessNavigation.filter((item) => (
-      !item.permission || user.permissions?.includes(item.permission)
+      !item.permission
+        ? item.roles?.includes('shopOwner') ? false : true
+        : user.permissions?.includes(item.permission)
     ));
   }
   navItems = navItems.filter((item) => !item.roles || item.roles.includes(user?.role));

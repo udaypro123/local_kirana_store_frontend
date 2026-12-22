@@ -90,7 +90,7 @@ export default function AppRouter() {
           </Route>
 
           <Route element={<RequireRole roles={BUSINESS_ROLES} />}>
-            <Route path="products" element={<Products />} />
+            <Route path="products" element={<RequireRole roles={BUSINESS_ROLES} permission="products"><Products /></RequireRole>} />
             <Route path="billing" element={<RequireRole roles={BUSINESS_ROLES} permission="billing"><Billing /></RequireRole>} />
             <Route path="customers" element={<RequireRole roles={BUSINESS_ROLES} permission="customers"><Customers /></RequireRole>} />
             <Route path="udhaar" element={<RequireRole roles={BUSINESS_ROLES} permission="billing"><Udhaar /></RequireRole>} />
@@ -102,6 +102,11 @@ export default function AppRouter() {
 
           <Route element={<RequireRole roles={['shopOwner']} />}>
             <Route path="shop-users" element={<ShopUsers />} />
+            <Route path="settings" element={<Settings />} />
+          </Route>
+
+          <Route element={<RequireRole roles={['admin']} />}>
+            <Route path="settings" element={<Settings />} />
           </Route>
 
           <Route element={<RequireRole roles={['customer', 'shopOwner']} />}>
@@ -109,7 +114,6 @@ export default function AppRouter() {
           </Route>
 
           <Route element={<RequireRole roles={ALL_ROLES} />}>
-            <Route path="settings" element={<Settings />} />
             <Route path="product/:productId" element={<ProductDetails />} />
             <Route path="explore" element={<Explore />} />
             <Route path="explore/:slug" element={<CategoryShops />} />

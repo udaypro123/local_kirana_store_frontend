@@ -97,6 +97,7 @@ export default function Dashboard() {
   const topProducts = (data?.topProducts || []).slice(0, 6);
   const maxUnitsSold = Math.max(1, ...topProducts.map((product) => Number(product.totalSold) || 0));
   const profit = data?.profitEstimation;
+  const canAccess = (permission) => user?.role !== 'staff' || user.permissions?.includes(permission);
 
   if (loading && !data) {
     return <LoadingIndicator variant="page" size="large" className="dashboard-loading" />;
@@ -109,7 +110,7 @@ export default function Dashboard() {
           <div className="flex flex-wrap items-center gap-2">
             <span className="dashboard-kicker">{todayLabel}</span>
             <span className="inline-flex items-center rounded-full border border-teal-200 bg-teal-50 px-2.5 py-1 text-[11px] font-semibold text-teal-700 dark:border-teal-800 dark:bg-teal-950/30 dark:text-teal-300">
-              {t('shopkeeper_portal')}
+                {user?.role === 'staff' ? t('shop_staff_portal') : t('shopkeeper_portal')}
             </span>
           </div>
           <h1>{greeting}, {user?.name?.split(' ')[0] || t('dashboard')} <span aria-hidden="true">☁️</span></h1>
@@ -125,10 +126,12 @@ export default function Dashboard() {
           >
             <RefreshCw size={17} className={loading ? "dashboard-refreshing" : ''} />
           </button>
-          <Link to="/billing" className="dashboard-create-button">
-            <Plus size={17} />
-            <span>{translateText("New bill")}</span>
-          </Link>
+          {canAccess('billing') && (
+            <Link to="/billing" className="dashboard-create-button">
+              <Plus size={17} />
+              <span>{translateText("New bill")}</span>
+            </Link>
+          )}
         </div>
       </section>
 
@@ -162,8 +165,10 @@ export default function Dashboard() {
               <span className="dashboard-panel-kicker">{translateText("PRODUCT PERFORMANCE")}</span>
               <h2>{t('top_selling')}</h2>
             </div>
-            <Link to="/reports" className="dashboard-panel-link">{translateText("Reports")}<ArrowRight size={15} />
-            </Link>
+            {canAccess('reports') && (
+              <Link to="/reports" className="dashboard-panel-link">{translateText("Reports")}<ArrowRight size={15} />
+              </Link>
+            )}
           </div>
 
           {topProducts.length > 0 ? (
@@ -213,9 +218,11 @@ export default function Dashboard() {
                 <span className="dashboard-panel-kicker">{translateText("INVENTORY CHECK")}</span>
                 <h2><AlertTriangle size={19} /> {t('low_stock')}</h2>
               </div>
-              <Link to="/inventory" className="dashboard-round-link" aria-label={translateText("Open inventory")}>
-                <ArrowUpRight size={17} />
-              </Link>
+              {canAccess('inventory') && (
+                <Link to="/inventory" className="dashboard-round-link" aria-label={translateText("Open inventory")}>
+                  <ArrowUpRight size={17} />
+                </Link>
+              )}
             </div>
 
             <div className="dashboard-stock-list">
@@ -243,21 +250,25 @@ export default function Dashboard() {
                 <h2>{translateText("Store shortcuts")}</h2>
               </div>
             </div>
-            <Link to="/billing" className="dashboard-shortcut">
-              <span className="dashboard-shortcut-icon"><Receipt size={17} /></span>
-              <span><strong>{translateText("Create a bill")}</strong><small>{translateText("Record a customer sale")}</small></span>
-              <ArrowUpRight size={16} />
-            </Link>
-            <Link to="/products?action=add" className="dashboard-shortcut">
-              <span className="dashboard-shortcut-icon"><Package size={17} /></span>
-              <span><strong>{translateText("Add a product")}</strong><small>{translateText("Update your catalog")}</small></span>
-              <ArrowUpRight size={16} />
-            </Link>
+            {canAccess('billing') && (
+              <Link to="/billing" className="dashboard-shortcut">
+                <span className="dashboard-shortcut-icon"><Receipt size={17} /></span>
+                <span><strong>{translateText("Create a bill")}</strong><small>{translateText("Record a customer sale")}</small></span>
+                <ArrowUpRight size={16} />
+              </Link>
+            )}
+            {canAccess('products') && (
+              <Link to="/products?action=add" className="dashboard-shortcut">
+                <span className="dashboard-shortcut-icon"><Package size={17} /></span>
+                <span><strong>{translateText("Add a product")}</strong><small>{translateText("Update your catalog")}</small></span>
+                <ArrowUpRight size={16} />
+              </Link>
+            )}
           </article>
         </div>
       </section>
 
-      {profit && (
+      {profit && canAccess('reports') && (
         <section className="dashboard-panel dashboard-profit-panel">
           <div className="dashboard-panel-heading">
             <div>
