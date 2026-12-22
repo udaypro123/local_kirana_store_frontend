@@ -163,11 +163,13 @@ export default function Settings() {
           });
           if (isCustomer) {
             await loadUser();
+            localStorage.setItem(`kirana-location-saved:${user?._id || user?.id}`, '1');
             window.dispatchEvent(new Event('location-saved'));
             toast.success(t('location_updated'));
           } else {
             const updatedShop = response.data.data;
             setShop(updatedShop);
+            localStorage.setItem(`kirana-location-saved:shop:${user?._id || user?.id}`, '1');
             setShopForm(current => ({
               ...current,
               address: { ...current.address, ...updatedShop.address }
@@ -199,6 +201,7 @@ export default function Settings() {
     try {
       const response = await api.post('/auth/location/address', customerAddress);
       await loadUser();
+      localStorage.setItem(`kirana-location-saved:${user?._id || user?.id}`, '1');
       window.dispatchEvent(new Event('location-saved'));
       if (response.data.approximateLocation) {
         toast(t('manual_location_approximate'), { icon: '⚠️' });

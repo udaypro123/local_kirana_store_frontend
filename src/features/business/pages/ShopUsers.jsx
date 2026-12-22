@@ -128,11 +128,16 @@ export default function ShopUsers() {
           <h1 className="flex items-center gap-2 text-2xl font-bold"><Users className="h-6 w-6" />{" "}{t('shop_users')}</h1>
           <p className="mt-1 text-sm text-gray-500">{translateText("Manage shop customers and isolated staff or supplier accounts.")}</p>
         </div>
-        {tab === 'team' && (
-          <button type="button" onClick={() => setShowCreate(true)} className="btn-primary flex items-center gap-2">
-            <Plus className="h-4 w-4" />{t('create_team_account')}
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={() => {
+            setTab('team');
+            setShowCreate(true);
+          }}
+          className="btn-primary flex items-center gap-2"
+        >
+          <Plus className="h-4 w-4" />{t('create_team_account')}
+        </button>
       </div>
 
       <div className="flex gap-2">

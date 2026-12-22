@@ -29,7 +29,16 @@ export default function LocationAccessGate({ children }) {
     }
 
     if (user.role === 'customer') {
-      setStatus(user.location?.coordinates?.length === 2 ? 'ready' : 'required');
+      const savedForUser = localStorage.getItem(`kirana-location-saved:${user._id || user.id}`) === '1';
+      setStatus(user.location?.coordinates?.length === 2 || savedForUser ? 'ready' : 'required');
+      return () => {
+        active = false;
+      };
+    }
+
+    const savedForShop = localStorage.getItem(`kirana-location-saved:shop:${user._id || user.id}`) === '1';
+    if (savedForShop) {
+      setStatus('ready');
       return () => {
         active = false;
       };
