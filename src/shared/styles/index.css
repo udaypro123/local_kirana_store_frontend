@@ -337,6 +337,14 @@
   --auth-dark-c: #FFFFFF;
 }
 
+:root[data-color-theme] {
+  color-scheme: light;
+  --surface-light: #FFFFFF;
+  --surface-dark: #FFFFFF;
+  --surface-elevated-light: #FFFFFF;
+  --surface-elevated-dark: #FFFFFF;
+}
+
 @layer base {
   html,
   body,
@@ -348,19 +356,13 @@
     @apply antialiased;
     font-family: Manrope, "Noto Sans Devanagari", "Segoe UI", sans-serif;
     color: var(--brand-ember);
-    background:
-      radial-gradient(1200px 500px at -10% -30%, var(--page-radial-a), transparent 60%),
-      radial-gradient(900px 400px at 120% -10%, var(--page-radial-b), transparent 65%),
-      linear-gradient(165deg, var(--page-grad-a) 0%, var(--page-grad-b) 52%, var(--page-grad-c) 100%);
+    background: #FFFFFF;
     -webkit-tap-highlight-color: transparent;
   }
 
   .dark body {
-    color: #DDE6EA;
-    background:
-      radial-gradient(1000px 420px at 110% -25%, var(--page-dark-radial-a), transparent 60%),
-      radial-gradient(900px 380px at -20% -10%, var(--page-dark-radial-b), transparent 60%),
-      linear-gradient(150deg, var(--page-dark-grad-a) 0%, var(--page-dark-grad-b) 58%, var(--page-dark-grad-c) 100%);
+    color: var(--brand-ember);
+    background: #FFFFFF;
   }
 
   ::selection {
@@ -370,11 +372,11 @@
 }
 
 .auth-shell {
-  background: linear-gradient(135deg, var(--auth-grad-a) 0%, var(--auth-grad-b) 56%, var(--auth-grad-c) 100%);
+  background: #FFFFFF;
 }
 
 .dark .auth-shell {
-  background: linear-gradient(135deg, var(--auth-dark-a) 0%, var(--auth-dark-b) 55%, var(--auth-dark-c) 100%);
+  background: #FFFFFF;
 }
 
 @layer components {
@@ -436,15 +438,15 @@
   .input-field {
     @apply w-full px-3 py-2.5 border rounded-lg outline-none transition-all duration-200;
     border-color: color-mix(in srgb, var(--brand-teal) 40%, transparent);
-    background: rgba(255, 255, 255, 0.78);
+    background: #FFFFFF;
     color: color-mix(in srgb, var(--brand-ember) 88%, black);
     box-shadow: inset 0 2px 5px rgba(20, 40, 50, 0.05), 0 1px 0 rgba(255, 255, 255, 0.75);
   }
 
   .dark .input-field {
     border-color: color-mix(in srgb, var(--brand-mist) 48%, transparent);
-    background: rgba(20, 30, 36, 0.75);
-    color: #DDE6EA;
+    background: #FFFFFF;
+    color: var(--brand-ember);
   }
 
   .input-field:focus {
@@ -639,15 +641,11 @@
 }
 
 .project-loader--page {
-  background:
-    radial-gradient(900px 420px at 100% 0%, var(--page-radial-a), transparent 68%),
-    linear-gradient(155deg, var(--page-grad-a), var(--page-grad-b) 58%, var(--page-grad-c));
+background: #FFFFFF;
 }
 
 .dark .project-loader--page {
-  background:
-    radial-gradient(900px 420px at 100% 0%, var(--page-dark-radial-a), transparent 68%),
-    linear-gradient(155deg, var(--page-dark-grad-a), var(--page-dark-grad-b) 58%, var(--page-dark-grad-c));
+background: #FFFFFF;
 }
 
 .project-loader__orb {
@@ -695,8 +693,8 @@
 }
 
 .project-loader--large .project-loader__orb {
-  width: 11rem;
-  max-width: min(58vw, 11rem);
+  width: 8rem;
+  max-width: min(58vw, 8rem);
 }
 
 @keyframes project-loader-pulse {

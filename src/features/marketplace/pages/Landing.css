@@ -12,10 +12,7 @@
   min-height: 100vh;
   overflow: hidden;
   color: var(--landing-ink);
-  background:
-    radial-gradient(700px 440px at 92% 4%, rgba(116, 185, 164, 0.2), transparent 68%),
-    radial-gradient(560px 420px at -7% 38%, rgba(225, 155, 79, 0.15), transparent 66%),
-    linear-gradient(145deg, var(--landing-bg), #e7eee8 58%, #dfe9e5);
+  background: #FFFFFF;
 }
 
 .dark .landing-page {
@@ -28,16 +25,13 @@
   --landing-teal: #8bcdb5;
   --landing-teal-light: #3c8577;
   --landing-amber: #f0b269;
-  background:
-    radial-gradient(700px 440px at 92% 4%, rgba(60, 133, 119, 0.25), transparent 68%),
-    radial-gradient(560px 420px at -7% 38%, rgba(225, 155, 79, 0.1), transparent 66%),
-    linear-gradient(145deg, #0d1719, #111f21 58%, #17282a);
+  background: #FFFFFF;
 }
 
 .landing-page::before {
   position: absolute;
   inset: 0;
-  background-image: linear-gradient(rgba(31, 99, 94, 0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(31, 99, 94, 0.045) 1px, transparent 1px);
+  background-image: none;
   background-size: 42px 42px;
   content: "";
   mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.45), transparent 48%);
@@ -48,6 +42,7 @@
   position: absolute;
   z-index: 0;
   border-radius: 50%;
+  display: none;
   filter: blur(8px);
   pointer-events: none;
 }

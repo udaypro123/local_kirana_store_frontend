@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage, translateText } from '@/shared/contexts/LanguageContext';
 import LoadingIndicator from '@/shared/components/LoadingIndicator';
-import { useTheme } from '@/shared/contexts/ThemeContext';
 import { useAuth } from '@/shared/contexts/AuthContext';
 import ThemeSwitcher from '@/shared/components/ThemeSwitcher';
 import api from '@/shared/api/axios';
@@ -11,7 +10,6 @@ import { Settings as SettingsIcon, Globe, Store, Shield, Save, UserRound, MapPin
 
 export default function Settings() {
   const { t, lang, setLanguage } = useLanguage();
-  const { mode, toggleMode } = useTheme();
   const { user, loadUser } = useAuth();
   const isCustomer = user?.role === 'customer';
   const isAdmin = user?.role === 'admin';
@@ -361,16 +359,6 @@ export default function Settings() {
       {/* Appearance */}
       <div className="card space-y-4">
         <h2 className="font-semibold text-lg">{translateText("Appearance")}</h2>
-
-        <div className="flex items-center justify-between">
-          <span>{t('dark_mode')}</span>
-          <button
-            onClick={toggleMode}
-            className={`relative w-12 h-6 rounded-full transition-colors ${mode === 'dark' ? 'bg-primary-600' : 'bg-gray-300'}`}
-          >
-            <div className={`absolute top-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform ${mode === 'dark' ? 'translate-x-6' : 'translate-x-0.5'}`} />
-          </button>
-        </div>
 
         <ThemeSwitcher embedded />
 

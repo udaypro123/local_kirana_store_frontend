@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Check, Moon, Palette, Sun } from 'lucide-react';
+import { Check, Palette } from 'lucide-react';
 import { useTheme } from '@/shared/contexts/ThemeContext';
 import { translateText } from '@/shared/contexts/LanguageContext';
 
 export default function ThemeSwitcher({ embedded = false, align = 'right' }) {
-  const { mode, toggleMode, themeId, setThemeId, themes } = useTheme();
+  const { themeId, setThemeId, themes } = useTheme();
   const [open, setOpen] = useState(false);
   const [panelPosition, setPanelPosition] = useState({ top: 0, left: 0, width: 288 });
   const containerRef = useRef(null);
@@ -74,16 +74,6 @@ export default function ThemeSwitcher({ embedded = false, align = 'right' }) {
           <p className="text-xs text-[color:var(--muted-text)] dark:text-gray-400">{translateText("Current:")} {translateText(activeTheme.label)}
           </p>
         </div>
-        {themeId !== 'conoco' && (
-          <button
-            type="button"
-            onClick={toggleMode}
-            className="flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition-colors bg-[color:var(--btn-secondary-bg)] hover:bg-[color:var(--btn-secondary-hover)] dark:bg-[#1A2830] dark:hover:bg-[#243640]"
-          >
-            {mode === 'dark' ? <Moon className="h-3.5 w-3.5" /> : <Sun className="h-3.5 w-3.5" />}
-            {mode === 'dark' ? translateText("Dark") : translateText("Light")}
-          </button>
-        )}
       </div>
 
       <div className="grid grid-cols-1 gap-2">

@@ -2,7 +2,6 @@ import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 
 const THEME_MODE_KEY = 'themeMode';
 const THEME_COLOR_KEY = 'themeColor';
-const LEGACY_MODE_KEY = 'theme';
 
 const themeOptions = [
   {
@@ -51,17 +50,6 @@ const themeOptions = [
 
 const ThemeContext = createContext();
 
-const getInitialMode = () => {
-  const legacyMode = localStorage.getItem(LEGACY_MODE_KEY);
-  if (legacyMode === 'light' || legacyMode === 'dark') return legacyMode;
-
-  const storedMode = localStorage.getItem(THEME_MODE_KEY);
-  if (storedMode === 'light' || storedMode === 'dark') return storedMode;
-
-  const prefersDark = window.matchMedia?.('(prefers-color-scheme: dark)').matches;
-  return prefersDark ? 'dark' : 'light';
-};
-
 const getInitialTheme = () => {
   const storedTheme = localStorage.getItem(THEME_COLOR_KEY);
   if (themeOptions.some((theme) => theme.id === storedTheme)) return storedTheme;
@@ -70,28 +58,24 @@ const getInitialTheme = () => {
 };
 
 export const ThemeProvider = ({ children }) => {
-  const [mode, setMode] = useState(getInitialMode);
   const [themeId, setThemeId] = useState(getInitialTheme);
 
   useEffect(() => {
-    document.documentElement.classList.toggle('dark', mode === 'dark' && themeId !== 'conoco');
+    document.documentElement.classList.remove('dark');
     document.documentElement.setAttribute('data-color-theme', themeId);
 
-    localStorage.setItem(THEME_MODE_KEY, mode);
-    localStorage.setItem(LEGACY_MODE_KEY, mode);
+    localStorage.removeItem(THEME_MODE_KEY);
+    localStorage.removeItem('theme');
     localStorage.setItem(THEME_COLOR_KEY, themeId);
-  }, [mode, themeId]);
+  }, [themeId]);
 
   const value = useMemo(
     () => ({
-      mode: themeId === 'conoco' ? 'light' : mode,
       themeId,
       themes: themeOptions,
-      setThemeId,
-      setMode,
-      toggleMode: () => setMode((prev) => (prev === 'dark' ? 'light' : 'dark'))
+      setThemeId
     }),
-    [mode, themeId]
+    [themeId]
   );
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;

@@ -13,9 +13,7 @@
   padding: 16px;
   color: var(--auth-ink);
   isolation: isolate;
-  background:
-    radial-gradient(ellipse at 10% 10%, color-mix(in srgb, var(--brand-mist) 19%, transparent), transparent 38%),
-    linear-gradient(145deg, var(--auth-grad-a), var(--auth-grad-b) 55%, color-mix(in srgb, var(--auth-grad-c) 32%, white));
+  background: #FFFFFF;
 }
 
 .auth-page::before,
@@ -33,7 +31,7 @@
   height: min(44vw, 560px);
   top: -22%;
   right: -7%;
-  background: radial-gradient(circle, color-mix(in srgb, var(--brand-mist) 30%, transparent), transparent 68%);
+  background: none;
   filter: blur(10px);
 }
 
@@ -42,17 +40,15 @@
   height: min(32vw, 420px);
   bottom: -23%;
   left: -8%;
-  background: radial-gradient(circle, color-mix(in srgb, var(--brand-teal) 22%, transparent), transparent 68%);
+  background: none;
   filter: blur(18px);
 }
 
 .dark .auth-page {
-  --auth-paper: #17131d;
-  --auth-ink: #f0eaf5;
-  --auth-muted: #b4aabd;
-  background:
-    radial-gradient(ellipse at 10% 10%, color-mix(in srgb, var(--brand-mist) 17%, transparent), transparent 38%),
-    linear-gradient(145deg, var(--auth-dark-a), var(--auth-dark-b) 55%, var(--auth-dark-c));
+  --auth-paper: #FFFFFF;
+  --auth-ink: var(--brand-ember);
+  --auth-muted: var(--muted-text);
+  background: #FFFFFF;
 }
 
 .auth-frame {
@@ -99,9 +95,7 @@
   padding: clamp(28px, 4vw, 52px);
   isolation: isolate;
   perspective: 1200px;
-  background:
-    radial-gradient(ellipse at 23% 83%, #edc58d62, transparent 42%),
-    linear-gradient(155deg, #fff8ed 0%, #f8ebdc 58%, #f1e5f5 100%);
+  background: #FFFFFF;
 }
 
 .auth-art-panel::before {
@@ -140,9 +134,7 @@
 }
 
 .dark .auth-art-panel {
-  background:
-    radial-gradient(ellipse at 23% 83%, color-mix(in srgb, var(--brand-mist) 27%, transparent), transparent 42%),
-    linear-gradient(155deg, #29222c 0%, #24222b 58%, #282032 100%);
+  background: #FFFFFF;
 }
 
 .auth-brand,

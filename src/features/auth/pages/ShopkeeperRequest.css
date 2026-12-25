@@ -7,10 +7,7 @@
   --request-teal: #1f635e;
   min-height: 100vh;
   color: var(--request-ink);
-  background:
-    radial-gradient(650px 460px at 4% 6%, rgba(225, 155, 79, 0.16), transparent 68%),
-    radial-gradient(700px 500px at 100% 16%, rgba(116, 185, 164, 0.21), transparent 68%),
-    linear-gradient(145deg, var(--request-bg), #dfeae4 72%, #d2e1db);
+  background: #FFFFFF;
 }
 
 .dark .shopkeeper-request-page {
@@ -20,10 +17,7 @@
   --request-muted: #a5bbb4;
   --request-line: rgba(165, 220, 199, 0.16);
   --request-teal: #8bcdb5;
-  background:
-    radial-gradient(650px 460px at 4% 6%, rgba(225, 155, 79, 0.1), transparent 68%),
-    radial-gradient(700px 500px at 100% 16%, rgba(60, 133, 119, 0.24), transparent 68%),
-    linear-gradient(145deg, #0d1719, #132225 72%, #17302f);
+  background: #FFFFFF;
 }
 
 .shopkeeper-request-nav,
