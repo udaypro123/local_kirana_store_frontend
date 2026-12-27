@@ -1,0 +1,196 @@
+.customer-metric-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  perspective: 1000px;
+}
+
+.customer-metric-card {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  padding: 16px;
+  border: 1px solid color-mix(in srgb, var(--panel-border-light) 78%, transparent);
+  border-radius: 18px;
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.92), rgba(242, 247, 246, 0.82)),
+    var(--surface-elevated-light);
+  box-shadow:
+    0 14px 24px rgba(27, 62, 62, 0.10),
+    0 4px 8px rgba(27, 62, 62, 0.07),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  text-align: left;
+  transform: translateY(0) rotateX(0);
+  transform-style: preserve-3d;
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+
+.dark .customer-metric-card {
+  border-color: color-mix(in srgb, var(--panel-border-dark) 78%, transparent);
+  background:
+    linear-gradient(145deg, rgba(31, 45, 48, 0.96), rgba(20, 31, 33, 0.92)),
+    var(--surface-elevated-dark);
+  box-shadow:
+    0 14px 24px rgba(0, 0, 0, 0.28),
+    0 4px 8px rgba(0, 0, 0, 0.20),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.customer-metric-card::before {
+  content: '';
+  position: absolute;
+  right: -28px;
+  bottom: -42px;
+  width: 92px;
+  height: 92px;
+  border-radius: 999px;
+  background: var(--metric-glow);
+  opacity: 0.18;
+  transform: translateZ(-8px);
+}
+
+.customer-metric-card:hover,
+.customer-metric-card:focus-visible {
+  z-index: 1;
+  border-color: var(--metric-accent);
+  box-shadow:
+    0 20px 32px rgba(27, 62, 62, 0.16),
+    0 8px 12px rgba(27, 62, 62, 0.10),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  transform: translateY(-5px) rotateX(2deg) scale(1.015);
+  outline: none;
+}
+
+.customer-metric-card:active {
+  box-shadow:
+    0 8px 14px rgba(27, 62, 62, 0.12),
+    inset 0 2px 5px rgba(27, 62, 62, 0.08);
+  transform: translateY(-1px) scale(0.985);
+}
+
+.customer-metric-card-teal {
+  --metric-accent: #0f766e;
+  --metric-glow: #5eead4;
+  --metric-icon-bg: #ccfbf1;
+  --metric-icon-fg: #0f766e;
+}
+
+.customer-metric-card-blue {
+  --metric-accent: #2563eb;
+  --metric-glow: #93c5fd;
+  --metric-icon-bg: #dbeafe;
+  --metric-icon-fg: #2563eb;
+}
+
+.customer-metric-card-amber {
+  --metric-accent: #d97706;
+  --metric-glow: #fcd34d;
+  --metric-icon-bg: #fef3c7;
+  --metric-icon-fg: #d97706;
+}
+
+.customer-metric-card-purple {
+  --metric-accent: #7c3aed;
+  --metric-glow: #c4b5fd;
+  --metric-icon-bg: #ede9fe;
+  --metric-icon-fg: #7c3aed;
+}
+
+.customer-metric-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.customer-metric-icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border-radius: 13px;
+  color: var(--metric-icon-fg);
+  background: var(--metric-icon-bg);
+  box-shadow:
+    0 7px 12px color-mix(in srgb, var(--metric-accent) 18%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  transform: translateZ(12px);
+}
+
+.dark .customer-metric-icon {
+  background: color-mix(in srgb, var(--metric-accent) 24%, transparent);
+  color: color-mix(in srgb, var(--metric-icon-fg) 60%, white);
+}
+
+.customer-metric-arrow {
+  color: var(--metric-accent);
+  font-size: 18px;
+  font-weight: 800;
+  opacity: 0;
+  transform: translateX(-5px);
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.customer-metric-card:hover .customer-metric-arrow,
+.customer-metric-card:focus-visible .customer-metric-arrow {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.customer-metric-value,
+.customer-metric-label,
+.customer-metric-sub {
+  display: block;
+}
+
+.customer-metric-value {
+  margin-top: 14px;
+  font-size: clamp(24px, 3vw, 32px);
+  font-weight: 850;
+  line-height: 1;
+  letter-spacing: -1px;
+  transform: translateZ(8px);
+}
+
+.customer-metric-label {
+  margin-top: 8px;
+  min-height: 32px;
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.45px;
+}
+
+.customer-metric-sub {
+  min-height: 16px;
+  margin-top: 4px;
+  color: var(--muted-text);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+@media (max-width: 1050px) {
+  .customer-metric-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .customer-metric-grid {
+    gap: 9px;
+  }
+
+  .customer-metric-card {
+    padding: 12px;
+    border-radius: 14px;
+  }
+
+  .customer-metric-icon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .customer-metric-value {
+    margin-top: 10px;
+  }
+}

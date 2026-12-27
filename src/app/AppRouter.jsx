@@ -35,6 +35,7 @@ const Landing = lazy(() => import('@/features/marketplace/pages/Landing'));
 const ShopDetail = lazy(() => import('@/features/marketplace/pages/ShopDetail'));
 const SupplierDashboard = lazy(() => import('@/features/supplier/pages/SupplierDashboard'));
 const UserGuide = lazy(() => import('@/features/customer/pages/UserGuide'));
+const CustomerDashboard = lazy(() => import('@/features/customer/pages/CustomerDashboard'));
 
 const ALL_ROLES = ['admin', 'shopOwner', 'staff', 'customer'];
 const BUSINESS_ROLES = ['shopOwner', 'staff'];
@@ -64,7 +65,7 @@ function GuestOnly({ children }) {
 function RoleDashboard() {
   const { user } = useAuth();
   if (user?.role === 'admin') return <AdminDashboard />;
-  if (user?.role === 'customer') return <Explore />;
+  if (user?.role === 'customer') return <CustomerDashboard />;
   if (user?.role === 'staff' && user.supplierProfile) return <SupplierDashboard />;
   return <Dashboard />;
 }

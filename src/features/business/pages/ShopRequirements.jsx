@@ -40,6 +40,8 @@ export default function ShopRequirements() {
   const [creatingBill, setCreatingBill] = useState(false);
   const [receipt, setReceipt] = useState(null);
   const [shop, setShop] = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleteLoading, setDeleteLoading] = useState(false);
 
   useEffect(() => {
     api.get('/shop')
@@ -55,6 +57,15 @@ export default function ShopRequirements() {
       controller.abort();
     };
   }, [filter, search]);
+
+  useEffect(() => {
+    if (!deleteTarget) return undefined;
+    const handleEscape = (event) => {
+      if (event.key === 'Escape' && !deleteLoading) setDeleteTarget(null);
+    };
+    window.addEventListener('keydown', handleEscape);
+    return () => window.removeEventListener('keydown', handleEscape);
+  }, [deleteTarget, deleteLoading]);
 
   const fetchRequirements = async (signal) => {
     setLoading(true);
@@ -88,6 +99,20 @@ export default function ShopRequirements() {
       fetchRequirements();
     } catch (err) {
       toast.error(err.response?.data?.message || translateText("Failed to update"));
+    }
+  };
+
+  const deleteCancelledRequirement = async (id) => {
+    setDeleteLoading(true);
+    try {
+      await api.delete(`/requirements/${id}/cancelled`);
+      setRequirements((current) => current.filter((item) => item._id !== id));
+      toast.success(translateText("Cancelled request deleted"));
+      setDeleteTarget(null);
+    } catch (error) {
+      toast.error(error.response?.data?.message || translateText("Failed to delete cancelled request"));
+    } finally {
+      setDeleteLoading(false);
     }
   };
 
@@ -405,11 +430,60 @@ export default function ShopRequirements() {
                         </div>
                       </div>
                     )}
+                    {req.status === 'cancelled' && (
+                      <button
+                        type="button"
+                        onClick={() => setDeleteTarget(req)}
+                        className="flex items-center gap-1.5 rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 transition hover:bg-red-50 dark:border-red-900/60 dark:text-red-400 dark:hover:bg-red-950/30"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                        {t('delete')}
+                      </button>
+                    )}
                   </div>
                 )}
               </div>
             );
           })}
+        </div>
+      )}
+
+      {deleteTarget && (
+        <div
+          className="fixed inset-0 z-[120] flex items-center justify-center bg-slate-950/45 p-4 backdrop-blur-[3px]"
+          role="presentation"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget && !deleteLoading) setDeleteTarget(null);
+          }}
+        >
+          <section role="dialog" aria-modal="true" aria-labelledby="delete-shop-request-title" className="w-full max-w-md rounded-2xl border border-gray-100 bg-white shadow-[0_24px_70px_rgba(15,23,42,0.30)] dark:border-gray-700 dark:bg-[#17242B]">
+            <div className="flex items-start justify-between gap-4 border-b border-gray-100 p-5 dark:border-gray-700">
+              <div className="flex items-start gap-3">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-red-50 text-red-600 dark:bg-red-950/40 dark:text-red-400">
+                  <Trash2 className="h-5 w-5" />
+                </span>
+                <div>
+                  <h2 id="delete-shop-request-title" className="text-base font-bold text-gray-900 dark:text-white">
+                    {t('delete_cancelled_request_title')}
+                  </h2>
+                  <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                    {t('delete_cancelled_request_message')}
+                  </p>
+                </div>
+              </div>
+              <button type="button" onClick={() => setDeleteTarget(null)} disabled={deleteLoading} className="rounded-lg p-2 text-gray-400 hover:bg-gray-100 dark:hover:bg-white/10" aria-label={t('close')}>
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <div className="flex justify-end gap-2 rounded-b-2xl bg-gray-50/70 px-5 py-4 dark:bg-white/[0.02]">
+              <button type="button" onClick={() => setDeleteTarget(null)} disabled={deleteLoading} className="rounded-lg border border-gray-200 px-4 py-2.5 text-sm font-semibold text-gray-700 dark:border-gray-700 dark:text-gray-200">
+                {t('cancel')}
+              </button>
+              <button type="button" onClick={() => deleteCancelledRequirement(deleteTarget._id)} disabled={deleteLoading} className="rounded-lg bg-red-600 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60">
+                {deleteLoading ? t('loading') : t('delete')}
+              </button>
+            </div>
+          </section>
         </div>
       )}
 

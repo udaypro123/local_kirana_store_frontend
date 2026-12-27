@@ -6,7 +6,14 @@ import { translateText } from '@/shared/contexts/LanguageContext';
 const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(null);
+  const cachedUser = (() => {
+    try {
+      return JSON.parse(localStorage.getItem('kirana-cached-user') || 'null');
+    } catch {
+      return null;
+    }
+  })();
+  const [user, setUser] = useState(cachedUser);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -14,12 +21,17 @@ export const AuthProvider = ({ children }) => {
     loadUser();
   }, []);
 
-  const loadUser = async () => {
+  const loadUser = async ({ throwOnError = false } = {}) => {
     try {
       const res = await authService.getCurrentUser();
-      setUser(res.data.data);
-    } catch {
+      const currentUser = res.data.data;
+      setUser(currentUser);
+      localStorage.setItem('kirana-cached-user', JSON.stringify(currentUser));
+      return currentUser;
+    } catch (error) {
+      if (throwOnError) throw error;
       setUser(null);
+      return null;
     } finally {
       setLoading(false);
     }
@@ -29,6 +41,7 @@ export const AuthProvider = ({ children }) => {
     try {
       const res = await authService.login({ phone, password });
       setUser(res.data.data.user);
+      localStorage.setItem('kirana-cached-user', JSON.stringify(res.data.data.user));
       toast.success(translateText(res.data.message));
       return true;
     } catch (error) {
@@ -51,6 +64,7 @@ export const AuthProvider = ({ children }) => {
 
   const logout = async () => {
     setUser(null);
+    localStorage.removeItem('kirana-cached-user');
     try {
       await authService.logout();
       toast.success(translateText("Logged out"));

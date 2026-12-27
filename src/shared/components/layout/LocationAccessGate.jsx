@@ -29,8 +29,7 @@ export default function LocationAccessGate({ children }) {
     }
 
     if (user.role === 'customer') {
-      const savedForUser = localStorage.getItem(`kirana-location-saved:${user._id || user.id}`) === '1';
-      setStatus(user.location?.coordinates?.length === 2 || savedForUser ? 'ready' : 'required');
+      setStatus(user.location?.coordinates?.length === 2 ? 'ready' : 'required');
       return () => {
         active = false;
       };

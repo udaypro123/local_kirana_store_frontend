@@ -4,6 +4,7 @@ import Sidebar from './Sidebar';
 import Header from './Header';
 import LocationAccessGate from './LocationAccessGate';
 import { RealtimeProvider } from '@/shared/contexts/RealtimeContext';
+import CustomerAssistant from '@/shared/components/CustomerAssistant';
 
 export default function Layout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -30,6 +31,7 @@ export default function Layout() {
               onClick={() => setSidebarOpen(false)}
             />
           )}
+          <CustomerAssistant />
         </div>
       </RealtimeProvider>
     </LocationAccessGate>

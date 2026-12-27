@@ -8,6 +8,8 @@ import getMediaUrl from '@/shared/utils/mediaUrl';
 import toast from 'react-hot-toast';
 import { ArrowRight, MapPin, Package, Search, Store } from 'lucide-react';
 
+const distanceOptions = [1, 2, 3, 4, 5, 10, 'all'];
+
 export default function Explore() {
   const { language, t } = useLanguage();
   const { user } = useAuth();
@@ -98,7 +100,7 @@ export default function Explore() {
       <div>
         <p className="mb-2 text-sm text-gray-600 dark:text-gray-300">{t('search_radius')}</p>
         <div className="flex flex-wrap gap-2" role="group" aria-label={t('search_radius')}>
-          {[1, 2, 3, 4, 5, 10].map((distance) => (
+          {distanceOptions.map((distance) => (
             <button
               key={distance}
               type="button"
@@ -110,7 +112,7 @@ export default function Explore() {
                   : 'border-[color:var(--panel-border-light)] bg-white/70 text-gray-700 hover:bg-primary-50 dark:border-[color:var(--panel-border-dark)] dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700'
               }`}
             >
-              {distance} km
+              {distance === 'all' ? t('all') : `${distance} km`}
             </button>
           ))}
         </div>
@@ -121,7 +123,9 @@ export default function Explore() {
           <Store className="mx-auto mb-3 h-12 w-12 text-gray-300 dark:text-gray-600" />
           <p className="text-gray-500 dark:text-gray-400">
             {shops.length === 0
-            ? t('no_shops_within_radius').replace('{{distance}}', String(distanceKm))
+            ? distanceKm === 'all'
+              ? t('no_shops_available')
+              : t('no_shops_within_radius').replace('{{distance}}', String(distanceKm))
               : (language === 'hi' ? 'कोई दुकान नहीं मिली' : 'No shops match your search')}
           </p>
         </div>

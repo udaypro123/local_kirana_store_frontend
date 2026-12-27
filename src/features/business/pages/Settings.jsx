@@ -8,6 +8,15 @@ import api from '@/shared/api/axios';
 import toast from 'react-hot-toast';
 import { Settings as SettingsIcon, Globe, Store, Shield, Save, UserRound, MapPin } from 'lucide-react';
 
+const hasMatchingLocation = (profile, savedProfile) => {
+  const profileCoordinates = profile?.location?.coordinates;
+  const savedCoordinates = savedProfile?.location?.coordinates;
+
+  return profileCoordinates?.length === 2 &&
+    savedCoordinates?.length === 2 &&
+    savedCoordinates.every((coordinate, index) => Number(coordinate) === Number(profileCoordinates[index]));
+};
+
 export default function Settings() {
   const { t, lang, setLanguage } = useLanguage();
   const { user, loadUser } = useAuth();
@@ -61,6 +70,10 @@ export default function Settings() {
       pincode: user?.address?.pincode || ''
     });
   }, [isCustomer, user?.address]);
+
+  useEffect(() => {
+    if (isCustomer) loadUser();
+  }, [isCustomer]);
 
   const fetchCategories = async () => {
     try {
@@ -154,16 +167,29 @@ export default function Settings() {
 
     navigator.geolocation.getCurrentPosition(
       async ({ coords }) => {
+        let locationSaved = false;
         try {
           const response = await api.post(isCustomer ? '/auth/location' : '/shop/location', {
             latitude: coords.latitude,
             longitude: coords.longitude
           });
           if (isCustomer) {
-            await loadUser();
-            localStorage.setItem(`kirana-location-saved:${user?._id || user?.id}`, '1');
+            locationSaved = response.data.data?.location?.coordinates?.length === 2;
+            if (!locationSaved) {
+              toast.error(t('location_save_failed'));
+              return;
+            }
+            const refreshedUser = await loadUser({ throwOnError: true });
+            if (!hasMatchingLocation(refreshedUser, response.data.data)) {
+              toast.error(t('location_refresh_failed'));
+              return;
+            }
             window.dispatchEvent(new Event('location-saved'));
-            toast.success(t('location_updated'));
+            if (response.data.addressLookupFailed) {
+              toast.error(t('location_saved_address_failed'));
+            } else {
+              toast.success(t('location_updated'));
+            }
           } else {
             const updatedShop = response.data.data;
             setShop(updatedShop);
@@ -180,7 +206,9 @@ export default function Settings() {
             }
           }
         } catch (error) {
-          toast.error(error.response?.data?.message || t('location_save_failed'));
+          toast.error(locationSaved
+            ? t('location_refresh_failed')
+            : error.response?.data?.message || t('location_save_failed'));
         } finally {
           setSavingLocation(false);
         }
@@ -196,10 +224,19 @@ export default function Settings() {
   const handleSaveManualLocation = async (event) => {
     event.preventDefault();
     setSavingManualLocation(true);
+    let locationSaved = false;
     try {
       const response = await api.post('/auth/location/address', customerAddress);
-      await loadUser();
-      localStorage.setItem(`kirana-location-saved:${user?._id || user?.id}`, '1');
+      locationSaved = response.data.data?.location?.coordinates?.length === 2;
+      if (!locationSaved) {
+        toast.error(t('location_save_failed'));
+        return;
+      }
+      const refreshedUser = await loadUser({ throwOnError: true });
+      if (!hasMatchingLocation(refreshedUser, response.data.data)) {
+        toast.error(t('location_refresh_failed'));
+        return;
+      }
       window.dispatchEvent(new Event('location-saved'));
       if (response.data.approximateLocation) {
         toast(t('manual_location_approximate'), { icon: '⚠️' });
@@ -207,9 +244,11 @@ export default function Settings() {
         toast.success(t('manual_location_updated'));
       }
     } catch (error) {
-      toast.error(error.response?.data?.code === 'LOCATION_ADDRESS_NOT_FOUND'
-        ? t('manual_location_not_found')
-        : t('location_save_failed'));
+      toast.error(locationSaved
+        ? t('location_refresh_failed')
+        : error.response?.data?.code === 'LOCATION_ADDRESS_NOT_FOUND'
+          ? t('manual_location_not_found')
+          : t('location_save_failed'));
     } finally {
       setSavingManualLocation(false);
     }
@@ -217,11 +256,6 @@ export default function Settings() {
 
   const customerLocationSaved = user?.location?.coordinates?.length === 2;
   const shopLocationSaved = shop?.location?.coordinates?.length === 2;
-  const locationSetupOnly = (
-    user?.role === 'customer' && !customerLocationSaved
-  ) || (
-    user?.role === 'shopOwner' && !shopLocationSaved
-  );
   const locationPanel = (
     <div className="space-y-3 rounded-lg bg-gray-50 p-3 dark:bg-gray-800/70">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -332,23 +366,6 @@ export default function Settings() {
   );
 
   if (loading) return <LoadingIndicator variant="page" size="large" className="h-64" />;
-
-  if (locationSetupOnly) {
-    return (
-      <div className="mx-auto max-w-2xl space-y-6">
-        <h1 className="text-2xl font-bold flex items-center gap-2">
-          <SettingsIcon className="h-6 w-6" /> {t('settings')}
-        </h1>
-        <section className="card space-y-4">
-          <h2 className="text-lg font-semibold">{t('location_required_title')}</h2>
-          <p className="text-sm text-gray-600 dark:text-gray-300">
-            {t(isCustomer ? 'customer_location_required_message' : 'shop_location_required_message')}
-          </p>
-          {locationPanel}
-        </section>
-      </div>
-    );
-  }
 
   return (
     <div className="grid items-start gap-6 lg:grid-cols-2">

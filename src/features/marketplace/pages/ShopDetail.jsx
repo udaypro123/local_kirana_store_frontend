@@ -36,6 +36,8 @@ export default function ShopDetail() {
   useEffect(() => {
     fetchShop();
     fetchProducts();
+    api.post('/market/shop/select', { shopId })
+      .catch(() => undefined);
   }, [shopId]);
 
   const fetchShop = async () => {

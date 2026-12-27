@@ -21,8 +21,9 @@ import {
 } from 'lucide-react';
 import { formatQuantity } from '@/shared/utils/unitUtils';
 import getMediaUrl from '@/shared/utils/mediaUrl';
-import { translateText } from '@/shared/contexts/LanguageContext';
+import { translateText, useLanguage } from '@/shared/contexts/LanguageContext';
 import LoadingIndicator from '@/shared/components/LoadingIndicator';
+import './CustomerDashboard.css';
 
 const statusClassMap = {
   pending: 'badge-yellow',
@@ -58,6 +59,7 @@ const sortOrdersPendingFirst = (orders) => [...orders].sort((a, b) => (
 
 export default function CustomerDashboard() {
   const { user, logout } = useAuth();
+  const { t } = useLanguage();
   const location = useLocation();
   const [activeTab, setActiveTab] = useState('market');
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -66,14 +68,20 @@ export default function CustomerDashboard() {
   const [search, setSearch] = useState('');
   const [products, setProducts] = useState([]);
   const [orders, setOrders] = useState([]);
+  const [nearbyShops, setNearbyShops] = useState([]);
+  const [requirements, setRequirements] = useState([]);
   const [loadingProducts, setLoadingProducts] = useState(false);
   const [placingOrder, setPlacingOrder] = useState(false);
   const [cart, setCart] = useState({});
   const navigate = useNavigate();
 
   useEffect(() => {
-    fetchSuppliers();
-    fetchMyOrders();
+    Promise.all([
+      fetchSuppliers(),
+      fetchMyOrders(),
+      fetchNearbyShops(),
+      fetchRequirements()
+    ]);
   }, []);
 
   useEffect(() => {
@@ -120,6 +128,24 @@ export default function CustomerDashboard() {
       setOrders(sortOrdersPendingFirst(res.data.data || []));
     } catch (error) {
       toast.error(translateText("Failed to load orders"));
+    }
+  };
+
+  const fetchNearbyShops = async () => {
+    try {
+      const res = await api.get('/appointments/shops', { params: { distanceKm: 'all' } });
+      setNearbyShops(res.data.data || []);
+    } catch {
+      setNearbyShops([]);
+    }
+  };
+
+  const fetchRequirements = async () => {
+    try {
+      const res = await api.get('/requirements/my');
+      setRequirements(res.data.data || []);
+    } catch {
+      setRequirements([]);
     }
   };
 
@@ -203,6 +229,14 @@ export default function CustomerDashboard() {
     () => products.filter((product) => Number(product.stock) <= 5).length,
     [products]
   );
+  const nearbyProductCount = useMemo(
+    () => nearbyShops.reduce((sum, shop) => sum + Number(shop.productCount || 0), 0),
+    [nearbyShops]
+  );
+  const openRequirements = useMemo(
+    () => requirements.filter((requirement) => ['pending', 'processing', 'ready'].includes(requirement.status)).length,
+    [requirements]
+  );
 
   const placeOrder = async () => {
     if (cartItems.length === 0) {
@@ -233,30 +267,40 @@ export default function CustomerDashboard() {
 
   const metrics = [
     {
-      label: 'Suppliers',
-      value: suppliers.length,
-      subLabel: `${selectedSuppliers.length} ${translateText("selected")}`,
-      icon: Users
+      label: t('nearby_shops'),
+      value: nearbyShops.length,
+      subLabel: nearbyShops.length > 0
+        ? `${nearbyProductCount} ${translateText("available products")}`
+        : translateText("No nearby shops"),
+      icon: Store,
+      color: 'teal',
+      onClick: () => navigate('/explore')
     },
     {
-      label: 'Products',
-      value: products.length,
-      subLabel: selectedSuppliers.length > 0
-        ? `${lowStockCount} ${translateText("low stock")}`
-        : translateText("Select suppliers"),
-      icon: Boxes
+      label: translateText("Available Products"),
+      value: nearbyProductCount,
+      subLabel: nearbyShops.length > 0
+        ? `${nearbyShops.length} ${translateText("nearby shops")}`
+        : translateText("No products available"),
+      icon: Boxes,
+      color: 'blue',
+      onClick: () => setActiveTab('market')
     },
     {
       label: 'Cart Units',
       value: cartQuantity,
       subLabel: formatCurrency(cartTotal),
-      icon: ShoppingCart
+      icon: ShoppingCart,
+      color: 'amber',
+      onClick: () => setActiveTab('cart')
     },
     {
-      label: 'Open Orders',
-      value: pendingOrders,
-      subLabel: `${orders.length} ${translateText("total")}`,
-      icon: ClipboardList
+      label: translateText("Open Requests"),
+      value: openRequirements,
+      subLabel: `${requirements.length} ${translateText("total")}`,
+      icon: ClipboardList,
+      color: 'purple',
+      onClick: () => navigate('/my-orders')
     }
   ];
 
@@ -270,68 +314,7 @@ export default function CustomerDashboard() {
   };
 
   return (
-    <div className="min-h-screen">
-      <div className="md:hidden sticky top-0 z-30 bg-[color:var(--surface-elevated-light)] dark:bg-[color:var(--surface-elevated-dark)] border-b border-[color:var(--panel-border-light)] dark:border-[color:var(--panel-border-dark)] px-4 py-3 flex items-center justify-between">
-        <button
-          type="button"
-          onClick={() => setSidebarOpen(true)}
-          className="p-2 rounded-lg hover:bg-[color:var(--hover-soft-light)] dark:hover:bg-[color:var(--hover-soft-dark)]"
-        >
-          <Menu className="h-5 w-5" />
-        </button>
-        <p className="font-semibold">{activeTabLabel}</p>
-        <div className="w-9" />
-      </div>
-
-      <div className="flex min-h-screen md:overflow-hidden">
-        <aside
-          className={`fixed inset-y-0 left-0 z-40 w-64 shrink-0 border-r border-[color:var(--panel-border-light)] dark:border-[color:var(--panel-border-dark)] bg-[color:var(--surface-elevated-light)] dark:bg-[color:var(--surface-elevated-dark)] backdrop-blur transform transition-transform duration-200 md:relative md:inset-auto md:z-0 md:translate-x-0 md:h-screen flex flex-col ${
-            sidebarOpen ? 'translate-x-0' : '-translate-x-full'
-          }`}
-        >
-          <div className="h-16 px-4 border-b border-[color:var(--panel-border-light)] dark:border-[color:var(--panel-border-dark)] flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Store className="h-7 w-7 text-[color:var(--brand-teal)]" />
-              <div>
-                <p className="font-bold text-[color:var(--brand-ember)] dark:text-[#E8F0F3] leading-none">{translateText("Customer")}</p>
-                <p className="text-xs text-[color:var(--muted-text)] dark:text-gray-400">{user?.name}</p>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => setSidebarOpen(false)}
-              className="md:hidden p-1 rounded-lg hover:bg-[color:var(--hover-soft-light)] dark:hover:bg-[color:var(--hover-soft-dark)]"
-            >
-              <X className="h-5 w-5" />
-            </button>
-          </div>
-
-          <nav className="p-3 space-y-1 flex-1 overflow-y-auto">
-            {customerTabs.map(({ key, label, icon: Icon }) => (
-              <button
-                key={key}
-                type="button"
-                onClick={() => handleTabChange(key)}
-                className={`w-full sidebar-link text-left ${activeTab === key ? 'active' : ''}`}
-              >
-                <Icon className="h-5 w-5 flex-shrink-0" />
-                <span className="text-sm">{translateText(label)}</span>
-              </button>
-            ))}
-          </nav>
-
-          <div className="mt-auto p-3 space-y-2 border-t border-[color:var(--panel-border-light)] dark:border-[color:var(--panel-border-dark)]">
-            <ThemeSwitcher align="left" />
-            <button
-              type="button"
-              onClick={logout}
-              className="w-full btn-secondary flex items-center justify-center gap-2"
-            >
-              <LogOut className="h-4 w-4" />{translateText("Logout")}</button>
-          </div>
-        </aside>
-
-        <main className="flex-1 min-w-0 p-4 md:p-6 space-y-4 md:overflow-y-auto">
+    <div className="space-y-4">
           <div className="card">
             <div className="flex items-center justify-between gap-3">
               <div>
@@ -340,18 +323,23 @@ export default function CustomerDashboard() {
               </div>
             </div>
 
-            <div className="mt-4 grid grid-cols-2 lg:grid-cols-4 gap-3">
-              {metrics.map(({ label, value, subLabel, icon: Icon }) => (
-                <div key={label} className="rounded-xl border border-[color:var(--panel-border-light)] dark:border-[color:var(--panel-border-dark)] bg-white/65 dark:bg-black/20 p-3">
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <p className="text-xl font-bold">{value}</p>
-                      <p className="text-xs uppercase tracking-wide text-[color:var(--muted-text)] dark:text-gray-400">{translateText(label)}</p>
-                    </div>
-                    <Icon className="h-4 w-4 text-[color:var(--brand-teal)]" />
-                  </div>
-                  <p className="text-xs mt-2 text-[color:var(--muted-text)] dark:text-gray-400">{subLabel}</p>
-                </div>
+            <div className="customer-metric-grid mt-4">
+              {metrics.map(({ label, value, subLabel, icon: Icon, color, onClick }) => (
+                <button
+                  key={label}
+                  type="button"
+                  className={`customer-metric-card customer-metric-card-${color}`}
+                  onClick={onClick}
+                  aria-label={`${translateText(label)}: ${value}`}
+                >
+                  <span className="customer-metric-top">
+                    <span className="customer-metric-icon"><Icon className="h-5 w-5" /></span>
+                    <span className="customer-metric-arrow" aria-hidden="true">→</span>
+                  </span>
+                  <span className="customer-metric-value">{value}</span>
+                  <span className="customer-metric-label">{translateText(label)}</span>
+                  <span className="customer-metric-sub">{subLabel}</span>
+                </button>
               ))}
             </div>
           </div>
@@ -600,15 +588,6 @@ export default function CustomerDashboard() {
               </div>
             </div>
           )}
-        </main>
-      </div>
-
-      {sidebarOpen && (
-        <div
-          className="fixed inset-0 z-30 bg-[color:var(--overlay-color)] md:hidden"
-          onClick={() => setSidebarOpen(false)}
-        />
-      )}
     </div>
   );
 }
